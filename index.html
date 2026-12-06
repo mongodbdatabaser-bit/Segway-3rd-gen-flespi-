@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Segway Unlock</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<style>
+  :root { color-scheme: light dark; --bg:#f4f4f6; --card:#fff; --tx:#111; --mut:#777; --ac:#16a34a; --rd:#dc2626; --bd:#ddd; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111; --card:#1c1c1e; --tx:#eee; --mut:#999; --bd:#333; } }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:env(safe-area-inset-top) 12px 24px; background:var(--bg); color:var(--tx); font:16px system-ui,sans-serif; }
+  h1 { font-size:20px; margin:16px 0 8px; }
+  input, button { font:inherit; width:100%; padding:14px; border-radius:12px; border:1px solid var(--bd); background:var(--card); color:var(--tx); }
+  button { cursor:pointer; border:0; font-weight:600; }
+  .row { display:flex; gap:8px; margin:10px 0; }
+  .go { background:var(--ac); color:#fff; padding:22px; font-size:20px; }
+  .lock { background:var(--rd); color:#fff; padding:22px; font-size:20px; }
+  .sec { background:var(--card); color:var(--tx); border:1px solid var(--bd); }
+  .dev { background:var(--card); border-radius:12px; padding:14px; margin:8px 0; }
+  .dev small { color:var(--mut); display:block; margin-top:2px; }
+  .on { color:var(--ac); } .off { color:var(--mut); }
+  pre { white-space:pre-wrap; word-break:break-all; background:var(--card); padding:10px; border-radius:10px; font-size:12px; max-height:260px; overflow:auto; }
+  .hide { display:none; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
+  .tile { background:var(--card); border-radius:12px; padding:12px; }
+  .tile .k { color:var(--mut); font-size:12px; }
+  .tile .v { font-size:20px; font-weight:700; margin-top:2px; }
+  .tile.wide { grid-column:span 2; }
+  a { color:var(--ac); }
+  .map { width:100%; height:260px; border-radius:10px; margin-top:8px; }
+  #p2.nc button:not(#back):not(#status):not(#refresh),
+  #p2.nc input, #p2.nc select, #p2.nc textarea, #p2.nc summary,
+  #p2.nc #lcolors { opacity:.4; filter:grayscale(1); pointer-events:none; }
+  .title { font-size:22px; font-weight:700; margin:12px 0 2px; }
+</style>
+</head>
+<body>
+
+<!-- Страница 0: вход -->
+<div id="p0" class="hide">
+  <h1>🔑 Вход</h1>
+  <input id="tok" type="password" placeholder="Flespi токен" autocomplete="off">
+  <button id="login" style="margin-top:8px">Войти</button>
+  <p style="opacity:.6;font-size:13px">Токен хранится только в cookie этого браузера и отправляется только на flespi.io.</p>
+</div>
+
+<!-- Страница 1: список -->
+<div id="p1" class="hide">
+  <h1>🛴 Самокаты</h1>
+  <div class="row">
+    <input id="filter" placeholder="Поиск">
+    <button class="sec" id="load" style="width:auto">⟳</button>
+    <button class="sec" id="logout" style="width:auto">Выйти</button>
+  </div>
+  <div id="list"></div>
+</div>
+
+<!-- Страница 2: управление -->
+<div id="p2" class="hide">
+  <button class="sec" id="back" style="width:auto;margin-top:12px">← Назад</button>
+  <div class="title" id="dname"></div>
+  <div id="dinfo" style="color:var(--mut)"></div>
+  <div class="row" style="flex-direction:column">
+    <button class="go" id="unlock">🔓 Разблокировать</button>
+    <button class="lock" id="dolock">🔒 Заблокировать</button>
+    <button class="sec" id="battery">🔋 Открыть крышку АКБ</button>
+    <button class="sec" id="status">📊 Статус / телеметрия</button>
+    <button class="sec" id="refresh">📡 Запросить свежие данные</button>
+    <button class="sec" id="reboot">🔄 Перезагрузить IoT</button>
+  </div>
+  <div class="tile" style="margin:8px 0">
+    <div class="k">🔦 Фара (S7 headlight_switch)</div>
+    <div class="row">
+      <button class="sec" id="hlon">Включить</button>
+      <button class="sec" id="hloff">Выключить</button>
+    </div>
+  </div>
+  <div class="tile" style="margin:8px 0">
+    <div class="k">💡 Подсветка руля</div>
+    <div id="lcolors" style="display:flex;flex-wrap:wrap;gap:12px;margin:12px 0"></div>
+    <div class="row" id="lmodes"></div>
+    <div class="row">
+      <button class="go" id="lsend" style="padding:14px;font-size:16px">Применить</button>
+      <button class="sec" id="loff">Выкл</button>
+    </div>
+    <details>
+      <summary style="color:var(--mut);font-size:13px">HEX вручную</summary>
+      <div class="row" style="flex-direction:column">
+        <input id="ldata" placeholder="Данные, напр. 92 38">
+        <input id="lhex" placeholder="HEX-кадр" style="font:12px monospace">
+        <button class="sec" id="lraw">Отправить HEX</button>
+      </div>
+    </details>
+  </div>
+  <div class="tile" style="margin:8px 0">
+    <div class="k">🔊 Звук</div>
+    <div class="row">
+      <button class="sec" id="vbeep">🔔 Beep</button>
+      <button class="sec" id="valarm">🚨 Тревога</button>
+    </div>
+  </div>
+  <details style="margin-bottom:8px">
+    <summary>⚙️ Расширенно (любая настройка)</summary>
+    <div class="row" style="flex-direction:column">
+      <select id="advname" style="padding:12px;border-radius:12px;background:var(--card);color:var(--tx);border:1px solid var(--bd)"></select>
+      <textarea id="advjson" style="font:12px monospace;height:90px;padding:10px;border-radius:12px;background:var(--card);color:var(--tx);border:1px solid var(--bd)"></textarea>
+      <button class="sec" id="advsend">Отправить</button>
+    </div>
+  </details>
+  <div id="tele" class="grid"></div>
+</div>
+
+<pre id="log">Готов.</pre>
+
+<script>
+const API = 'https://flespi.io/gw/devices';
+// если вдруг наоборот (1 = блок.), поменяй местами:
+const UNLOCK_VALUE = 0, LOCK_VALUE = 1;
+
+const $ = id => document.getElementById(id);
+let TOKEN = '';
+let hdr = {};
+const CK = 'flespi_token';
+function getTok() {
+  const m = document.cookie.match(new RegExp('(?:^|; )' + CK + '=([^;]*)'));
+  if (m) return decodeURIComponent(m[1]);
+  try { return localStorage.getItem(CK) || ''; } catch (e) { return ''; }
+}
+function setTok(t) {
+  const sec = location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${CK}=${encodeURIComponent(t)}; max-age=31536000; path=/; SameSite=Strict${sec}`;
+  if (!document.cookie.includes(CK + '=')) { try { localStorage.setItem(CK, t); } catch (e) {} }
+  useTok(t);
+}
+function useTok(t) {
+  TOKEN = t;
+  hdr = { 'Authorization': 'FlespiToken ' + t, 'Content-Type': 'application/json' };
+}
+function logout(msg) {
+  document.cookie = `${CK}=; max-age=0; path=/`;
+  try { localStorage.removeItem(CK); } catch (e) {}
+  connId++; killMap(); useTok(''); devices = []; cur = null;
+  ['p1', 'p2'].forEach(i => $(i).classList.add('hide'));
+  $('p0').classList.remove('hide');
+  $('tok').value = '';
+  log(msg || 'Введи токен');
+}
+const log = t => $('log').textContent = typeof t === 'string' ? t : JSON.stringify(t, null, 1);
+let devices = [], cur = null, conn = false, lastTs = null, connId = 0;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function setConn(v) { conn = v; $('p2').classList.toggle('nc', !v); }
+
+async function load() {
+  log('Загрузка...');
+  try {
+    const r = await fetch(API + '/all?fields=id,name,configuration', { headers: hdr });
+    const j = await r.json();
+    if (r.status === 401 || r.status === 403) return logout('Токен не подошёл');
+    if (!r.ok) return log(j);
+    devices = (j.result || []).map(d => ({ ...d, ident: d.configuration && d.configuration.ident }));
+    render();
+    log('Устройств: ' + devices.length);
+  } catch (e) { log('Ошибка: ' + e); }
+}
+
+function render() {
+  const q = $('filter').value.toLowerCase();
+  $('list').innerHTML = '';
+  devices.filter(d => ((d.name || '') + ' ' + (d.ident || '') + ' ' + d.id).toLowerCase().includes(q)).forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'dev';
+    el.innerHTML = `<b>${d.name || '&lt;noname&gt;'}</b> <small>#${d.id} · ${d.ident || ''}</small>`;
+    el.onclick = () => open(d);
+    $('list').appendChild(el);
+  });
+}
+
+function open(d) {
+  cur = d;
+  $('dname').textContent = d.name || '<noname>';
+  $('dinfo').textContent = `#${d.id} · ${d.ident || ''}`;
+  $('p1').classList.add('hide'); $('p2').classList.remove('hide');
+  log('Выбрано #' + d.id);
+  connect();
+}
+
+async function connect() {
+  const my = ++connId;
+  setConn(false); lastTs = null;
+  log('Подключение к самокату...');
+  // всё параллельно: показать последние данные и сразу запросить свежие
+  const ask = Promise.all([put('s6', {}, true), put('d0', {}, true)]);
+  await status();
+  await ask;
+  for (let i = 0; i < 20 && !conn; i++) {
+    await sleep(1500);
+    if (my !== connId) return;
+    await status();
+  }
+  if (my === connId && conn) { await sleep(2000); if (my === connId) await status(); }
+  if (my === connId) log(conn ? 'Связь установлена' : 'Самокат не отвечает. Нажми «Запросить свежие данные»');
+}
+
+async function put(name, props, force) {
+  if (!conn && !force) return log('Нет связи с самокатом');
+  log('Отправка ' + name + '...');
+  try {
+    const r = await fetch(`${API}/${cur.id}/settings/${name}`, {
+      method: 'PUT', headers: hdr,
+      body: JSON.stringify({ properties: props, address: 'connection' })
+    });
+    const j = await r.json();
+    log(j);
+    return j;
+  } catch (e) { log('Ошибка: ' + e); }
+}
+const send = val => put('r0', { key_time: 1, lock: val, user_id: '' });
+
+async function refresh() {
+  await put('s6', {}, true);
+  await put('d0', {}, true);
+  log('Жду ответ самоката...');
+  setTimeout(status, 4000);
+}
+
+const ADV = {
+  s1:  { operation: 2 },
+  s4:  { low_speed_limit: 15, medium_speed_limit: 20, high_speed_limit: 25 },
+  s7:  { headlight_switch: true },
+  v0:  { content: 'Hello' },
+  l5:  { operation: 0 },
+  j1:  {},
+  b0:  {},
+  p2:  {},
+  g0:  {},
+  m1:  {}
+};
+function initAdv() {
+  $('advname').innerHTML = Object.keys(ADV).map(k => `<option value="${k}">${k.toUpperCase()}</option>`).join('');
+  const upd = () => $('advjson').value = JSON.stringify(ADV[$('advname').value]);
+  $('advname').onchange = upd; upd();
+}
+initAdv();
+$('advsend').onclick = () => {
+  let props; try { props = JSON.parse($('advjson').value); } catch { return log('Кривой JSON'); }
+  put($('advname').value, props);
+};
+$('refresh').onclick = refresh;
+async function playSound(v) {
+  v = String(v).trim();
+  const asNum = v !== '' && !isNaN(v);
+  let j = await put('v0', { content: asNum ? +v : v });
+  const err = j && j.errors && j.errors[0] && j.errors[0].reason || '';
+  if (err.includes('invalid type')) {            // тип не подошёл — пробуем другой
+    j = await put('v0', { content: asNum ? v : +v });
+  }
+}
+$('vbeep').onclick = () => playSound(2);
+$('valarm').onclick = () => playSound(3);
+$('hlon').onclick = () => put('s7', { headlight_switch: true });
+$('hloff').onclick = () => put('s7', { headlight_switch: false });
+// Подсветка руля: данные = [режим][цвет]. Синий кодируется отдельно (21/22/23 + 3A).
+const COLORS = [
+  ['Красный', '#ef4444', 0x38], ['Фиолет.', '#a855f7', 0x3A],
+  ['Белый', '#f5f5f5', 0x3B], ['Зелёный', '#22c55e', 0x3C], ['Циан', '#06b6d4', 0x3D],
+  ['Жёлтый', '#facc15', 0x3E], ['Синий', '#2563eb', 'blue'],
+];
+const MODES = [['Постоянно', 0], ['Мигание', 1], ['Дыхание', 2]];
+const BASE = [0xF2, 0x92, 0x93], BLUE = [0x21, 0x22, 0x23];
+let lc = 0, lm = 0;
+const hx = n => n.toString(16).toUpperCase().padStart(2, '0');
+function buildFrame(dataStr) {
+  const data = dataStr.trim().split(/\s+/).filter(Boolean).map(x => parseInt(x, 16));
+  const body = [data.length, 0x3E, 0x21, 0x02, 0x18, ...data];
+  const sum = body.reduce((a, b) => a + b, 0);
+  const crc = (~sum) & 0xFFFF;
+  return [0x5A, 0xA5, ...body, crc & 0xFF, crc >> 8].map(hx).join(' ');
+}
+function lightData() {
+  const c = COLORS[lc];
+  return c[2] === 'blue' ? hx(BLUE[lm]) + ' 3A' : hx(BASE[lm]) + ' ' + hx(c[2]);
+}
+function lightUI() {
+  $('lcolors').innerHTML = ''; $('lmodes').innerHTML = '';
+  COLORS.forEach((c, i) => {
+    const d = document.createElement('div');
+    d.title = c[0];
+    d.style.cssText = `width:40px;height:40px;border-radius:50%;background:${c[1]};cursor:pointer;border:3px solid ${i === lc ? 'var(--tx)' : 'transparent'}`;
+    d.onclick = () => { lc = i; lightUI(); };
+    $('lcolors').appendChild(d);
+  });
+  MODES.forEach((m, i) => {
+    const b = document.createElement('button');
+    b.textContent = m[0]; b.style.padding = '12px';
+    b.className = i === lm ? 'go' : 'sec';
+    b.style.fontSize = '14px';
+    b.onclick = () => { lm = i; lightUI(); };
+    $('lmodes').appendChild(b);
+  });
+  $('ldata').value = lightData();
+  $('lhex').value = buildFrame($('ldata').value);
+}
+const sendHex = hex => put('ts', { hex_command: hex.replace(/\s+/g, '') });
+lightUI();
+$('ldata').oninput = () => { try { $('lhex').value = buildFrame($('ldata').value); } catch { } };
+$('lsend').onclick = () => { lightUI(); sendHex($('lhex').value); };
+$('loff').onclick = () => sendHex(buildFrame('00 00'));
+$('lraw').onclick = () => sendHex($('lhex').value);
+$('reboot').onclick = () => { if (confirm('Перезагрузить IoT?')) put('s1', { operation: 2 }); };
+
+async function battery() {
+  if (!conn) return log('Нет связи с самокатом');
+  log('Отправка...');
+  try {
+    const r = await fetch(`${API}/${cur.id}/settings/c0`, {
+      method: 'PUT', headers: hdr,
+      body: JSON.stringify({ properties: { action: 0, time: 0 }, address: 'connection' })
+    });
+    log(await r.json());
+  } catch (e) { log('Ошибка: ' + e); }
+}
+
+async function geocode(lat, lon) {
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1&accept-language=ru`);
+    const a = (await r.json()).address || {};
+    const street = [a.road || a.pedestrian || a.footway || a.path, a.house_number].filter(Boolean).join(' ');
+    const place = a.suburb || a.village || a.town || a.city || a.hamlet || a.municipality;
+    const text = [street, place].filter(Boolean).join(', ');
+    const el = $('addr');
+    if (el && text) el.textContent = text;
+  } catch (e) { /* оставляем координаты */ }
+}
+
+let lmap = null;
+function killMap() { try { if (lmap) lmap.remove(); } catch (e) {} lmap = null; }
+function showMap(la, lo) {
+  killMap();
+  if (typeof L === 'undefined' || !$('map')) return;
+  lmap = L.map('map', { zoomControl: true }).setView([la, lo], 17);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: 'Tiles &copy; Esri'
+  }).addTo(lmap);
+  L.circleMarker([la, lo], { radius: 9, color: '#fff', weight: 3, fillColor: '#dc2626', fillOpacity: 1 }).addTo(lmap);
+}
+
+async function status() {
+  log('Запрос...');
+  try {
+    const r = await fetch(`${API}/${cur.id}/telemetry/all`, { headers: hdr });
+    const j = await r.json();
+    if (!r.ok || !j.result || !j.result[0]) return log(j);
+    const t = {};
+    const raw = j.result[0].telemetry || {};
+    for (const k in raw) t[k] = raw[k].value;
+    const ts = raw['timestamp'] ? raw['timestamp'].value : null;
+    const yn = (v, a, b) => v === undefined ? '—' : (v ? a : b);
+    const num = (v, u = '') => v === undefined ? '—' : v + u;
+    const tiles = [
+      ['🔋 Заряд', num(t['scooter.battery.level'], '%')],
+      ['🛣 Запас хода', num(t['remaining.range'], ' км')],
+      ['🔐 Самокат', yn(t['lock.status'], 'заблокирован', 'разблокирован')],
+      ['🔋 Крышка АКБ', yn(t['battery.lock.status'], 'закрыта', 'открыта')],
+      ['⚡ Скорость', num(t['position.speed'], ' км/ч')],
+      ['🏁 Режим скорости', num(t['speed.mode'])],
+      ['📏 Пробег', t['total.mileage'] === undefined ? '—' : Math.round(t['total.mileage']) + ' км'],
+      ['🌡 Темп. АКБ', num(t['battery.temperature.1'], '°C')],
+      ['📶 GSM', num(t['gsm.signal.level'], '%')],
+      ['⚠️ Ошибка ECU', t['ecu.error.code'] === undefined ? '—' : (t['ecu.error.code'] === '0' || t['ecu.error.code'] === 0 ? 'нет' : t['ecu.error.code'])],
+      ['💥 Падение', yn(t['fall.alarm.status'], 'тревога', 'нет')],
+      ['🕒 Обновлено', ts ? new Date(ts * 1000).toLocaleString('ru-RU') : '—', 'wide'],
+    ];
+    let ll = null;
+    if (t['position.latitude'] !== undefined) {
+      ll = [t['position.latitude'], t['position.longitude']];
+      const la = +ll[0], lo = +ll[1];
+      tiles.push(['📍 Позиция', `<a id="addr" href="geo:${la},${lo}?q=${la},${lo}">${la}, ${lo}</a><div id="map" class="map"></div>`, 'wide']);
+    }
+    $('tele').innerHTML = tiles.map(x => `<div class="tile ${x[2] || ''}"><div class="k">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('');
+    if (ts && ((lastTs && ts > lastTs) || Date.now() / 1000 - ts < 60)) setConn(true);
+    if (ts) lastTs = ts;
+    log(conn ? 'Статус обновлён' : 'Статус обновлён (данные не свежие, связи нет)');
+    if (ll) { showMap(+ll[0], +ll[1]); geocode(ll[0], ll[1]); }
+  } catch (e) { log('Ошибка: ' + e); }
+}
+
+$('load').onclick = load;
+$('filter').oninput = render;
+$('back').onclick = () => { connId++; setConn(false); killMap(); $('tele').innerHTML=''; $('p2').classList.add('hide'); $('p1').classList.remove('hide'); load(); };
+$('unlock').onclick = () => send(UNLOCK_VALUE);
+$('dolock').onclick = () => send(LOCK_VALUE);
+$('status').onclick = status;
+$('battery').onclick = battery;
+setConn(false);
+$('login').onclick = () => {
+  const t = $('tok').value.trim();
+  if (!t) return log('Введи токен');
+  setTok(t);
+  $('p0').classList.add('hide'); $('p1').classList.remove('hide');
+  load();
+};
+$('tok').onkeydown = e => { if (e.key === 'Enter') $('login').click(); };
+$('logout').onclick = () => { if (confirm('Выйти и забыть токен?')) logout('Вышел'); };
+const saved = getTok();
+if (saved) { useTok(saved); $('p1').classList.remove('hide'); load(); }
+else logout();
+</script>
+</body>
+</html>
