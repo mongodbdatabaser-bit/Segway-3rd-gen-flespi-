@@ -332,6 +332,15 @@
   .swt[aria-checked=true] i { width:24px; height:24px; margin-top:-12px; background:var(--on-p); transform:translateX(16px); }
   .swt[aria-checked=true]:active i { width:28px; height:28px; margin-top:-14px; transform:translateX(12px); }
 
+  /* переключатель языка */
+  .lang { --li:0; position:relative; display:inline-grid; grid-template-columns:repeat(3,40px); padding:3px; border-radius:22px; background:var(--s3); isolation:isolate; }
+  .lang::before { content:""; position:absolute; left:3px; top:3px; width:40px; height:34px; border-radius:17px; background:var(--p); z-index:-1; transform:translateX(calc(var(--li) * 40px)); transition:transform .6s var(--spring), background .4s; }
+  .lang button { height:34px; border-radius:17px; font-size:.75rem; font-weight:700; letter-spacing:.04em; color:var(--onv); transition:color .35s, transform .5s var(--spring); }
+  .lang button.on { color:var(--on-p); }
+  #p0 { position:relative; } #p0 > .lang { position:absolute; top:calc(env(safe-area-inset-top) + 8px); right:0; }
+  .app > .lang { position:absolute; top:calc(env(safe-area-inset-top) + 14px); right:70px; }
+  #p1 .big { padding-right:calc(200px * var(--c)); }
+
   /* адаптив: планшет и десктоп */
   .rc { min-width:0; }
   @media (min-width:900px) {
@@ -386,6 +395,7 @@
 
 <!-- Страница 0: вход -->
 <div id="p0" class="pg hide">
+  <div class="lang"></div>
   <div class="hero lh" style="--hb:var(--pc);--hf:var(--on-pc)">
     <div class="cookie sm"><svg class="bg" viewBox="0 0 200 200" aria-hidden="true"><path id="ck0"/></svg><svg class="i kk"><use href="#i-key"/></svg></div>
     <h2>Вход</h2>
@@ -407,6 +417,7 @@
   <header class="app">
     <h1 class="big">Самокаты</h1>
     <div class="sub" id="count"></div>
+    <div class="lang"></div>
     <button class="ib tr" id="logout" aria-label="Выйти"><svg class="i"><use href="#i-logout"/></svg></button>
   </header>
   <div class="search">
@@ -571,6 +582,17 @@ const API = 'https://flespi.io/gw/devices';
 const UNLOCK_VALUE = 0, LOCK_VALUE = 1;
 
 const $ = id => document.getElementById(id);
+/* ───────── Языки: RU / EN / NO ───────── */
+const DICT = [["Вход","Sign in","Logg inn"],["Введите токен flespi, чтобы управлять самокатами","Enter your flespi token to control your scooters","Skriv inn flespi-tokenet for å styre scooterne"],["Flespi токен","Flespi token","Flespi-token"],["Показать токен","Show token","Vis token"],["Войти","Sign in","Logg inn"],["Токен хранится только в cookie этого браузера и отправляется только на flespi.io.","The token is stored only in this browser’s cookie and is sent only to flespi.io.","Tokenet lagres bare i informasjonskapselen i denne nettleseren og sendes kun til flespi.io."],["Самокаты","Scooters","Scootere"],["Выйти","Sign out","Logg ut"],["Поиск","Search","Søk"],["Обновить список","Refresh list","Oppdater listen"],["Цвет темы","Theme color","Temafarge"],["Показывать IMEI","Show IMEI","Vis IMEI"],["В списке и на экране самоката","In the list and on the scooter screen","I listen og på scooterskjermen"],["Журнал","Log","Logg"],["Готов.","Ready.","Klar."],["Назад","Back","Tilbake"],["Разблокировать","Unlock","Lås opp"],["Заблокировать","Lock","Lås"],["Крышка АКБ","Battery cover","Batterilokk"],["Открыть","Open","Åpne"],["Телеметрия","Telemetry","Telemetri"],["Статус","Status","Status"],["Свежие данные","Fresh data","Ferske data"],["Запросить","Request","Be om"],["Перезагрузить","Reboot","Start på nytt"],["Все показания","All readings","Alle målinger"],["Фара","Headlight","Frontlykt"],["Включить или выключить","Turn on or off","Slå på eller av"],["Включить","Turn on","Slå på"],["Выключить","Turn off","Slå av"],["Подсветка руля","Handlebar light","Styrelys"],["Применить","Apply","Bruk"],["Выкл","Off","Av"],["HEX вручную","Manual HEX","HEX manuelt"],["Данные","Data","Data"],["HEX-кадр","HEX frame","HEX-ramme"],["напр. 92 38","e.g. 92 38","f.eks. 92 38"],["Отправить HEX","Send HEX","Send HEX"],["Звук","Sound","Lyd"],["Beep и тревога","Beep and alarm","Pip og alarm"],["Тревога","Alarm","Alarm"],["Расширенно","Advanced","Avansert"],["Любая настройка","Any setting","Hvilken som helst innstilling"],["Команда","Command","Kommando"],["Параметры (JSON)","Parameters (JSON)","Parametere (JSON)"],["Отправить","Send","Send"],["Все параметры","All parameters","Alle parametere"],["Сырая телеметрия из flespi","Raw telemetry from flespi","Rå telemetri fra flespi"],["Скопировать всё","Copy all","Kopier alt"],["Нажмите «Телеметрия»","Press “Telemetry”","Trykk «Telemetri»"],["Введи токен","Enter your token","Skriv inn tokenet"],["Вышел","Signed out","Logget ut"],["Токен не подошёл","Token rejected","Tokenet ble avvist"],["Загрузка...","Loading...","Laster..."],["Устройств: ","Devices: ","Enheter: "],[" · на связи: "," · online: "," · tilkoblet: "],["Ошибка: ","Error: ","Feil: "],["Выбрано #","Selected #","Valgt #"],["Подключение к самокату...","Connecting to the scooter...","Kobler til scooteren..."],["Связь установлена","Connected","Tilkobling opprettet"],["Самокат не отвечает. Нажми «Запросить свежие данные»","The scooter is not responding. Tap “Fresh data”","Scooteren svarer ikke. Trykk «Ferske data»"],["Нет связи с самокатом","No connection to the scooter","Ingen forbindelse med scooteren"],["Нет связи","No connection","Ingen forbindelse"],["Отправка ","Sending ","Sender "],["Отправка...","Sending...","Sender..."],["Жду ответ самоката...","Waiting for the scooter...","Venter på svar fra scooteren..."],["Запрос...","Requesting...","Henter..."],["Статус обновлён","Status updated","Status oppdatert"],["Статус обновлён (данные не свежие, связи нет)","Status updated (stale data, no connection)","Status oppdatert (utdaterte data, ingen forbindelse)"],["Кривой JSON","Invalid JSON","Ugyldig JSON"],["Не получилось — подробности в журнале","Failed — see the log for details","Mislyktes – se loggen for detaljer"],["Список обновлён","List refreshed","Listen er oppdatert"],["Команда «Разблокировать» отправлена","“Unlock” command sent","«Lås opp»-kommando sendt"],["Команда «Заблокировать» отправлена","“Lock” command sent","«Lås»-kommando sendt"],["Скопировано","Copied","Kopiert"],["Команда на открытие крышки отправлена","Cover-open command sent","Kommando om å åpne lokket er sendt"],["Команда ","Command ","Kommando "],[" отправлена"," sent"," sendt"],["Запрос отправлен — жду ответ самоката","Request sent — waiting for the scooter","Forespørsel sendt – venter på scooteren"],["Beep отправлен","Beep sent","Pip sendt"],["Тревога отправлена","Alarm sent","Alarm sendt"],["Фара включена","Headlight on","Frontlykten er på"],["Фара выключена","Headlight off","Frontlykten er av"],["Подсветка применена","Light applied","Lys aktivert"],["Подсветка выключена","Light turned off","Lys slått av"],["HEX-кадр отправлен","HEX frame sent","HEX-ramme sendt"],["IoT перезагружается","IoT is rebooting","IoT starter på nytt"],["Выйти и забыть токен?","Sign out and forget the token?","Logge ut og glemme tokenet?"],["Перезагрузить IoT?","Reboot IoT?","Starte IoT på nytt?"],["Включена","On","På"],["Выключена","Off","Av"],["На связи","Online","Tilkoblet"],["Подключение…","Connecting…","Kobler til…"],["Нет данных","No data","Ingen data"],["Заблокирован","Locked","Låst"],["Разблокирован","Unlocked","Låst opp"],["Нет позиции","No position","Ingen posisjon"],["Ничего не найдено","Nothing found","Ingen treff"],["только что","just now","nå nettopp"],[" сек назад"," s ago"," sek siden"],[" мин назад"," min ago"," min siden"],[" ч назад"," h ago"," t siden"],[" дн назад"," d ago"," d siden"],["мА·ч","mAh","mAh"],["Скрыть","Hide","Skjul"],["Все показания · ","All readings · ","Alle målinger · "],[" параметров"," parameters"," parametere"],[" · есть capacity"," · has capacity"," · har capacity"],["км","km","km"],["км/ч","km/h","km/t"],["заблокирован","locked","låst"],["разблокирован","unlocked","låst opp"],["закрыта","closed","lukket"],["открыта","open","åpen"],["нет","none","ingen"],["тревога","alarm","alarm"],["Заряд","Charge","Lading"],["Запас хода","Range","Rekkevidde"],["Ёмкость АКБ","Battery capacity","Batterikapasitet"],["Скорость","Speed","Hastighet"],["Пробег","Mileage","Kilometerstand"],["Позиция","Position","Posisjon"],["Самокат","Scooter","Scooter"],["Режим скорости","Speed mode","Hastighetsmodus"],["Темп. АКБ","Battery temp.","Batteritemp."],["Ошибка ECU","ECU error","ECU-feil"],["Падение","Fall","Fall"],["Обновлено","Updated","Oppdatert"],["Состояние неизвестно","State unknown","Ukjent tilstand"],["Подключаюсь к самокату…","Connecting to the scooter…","Kobler til scooteren…"],["Нажмите «Телеметрия», чтобы узнать","Press “Telemetry” to find out","Trykk «Telemetri» for å se"],["Нет связи. Нажмите «Свежие данные»","No connection. Press “Fresh data”","Ingen forbindelse. Trykk «Ferske data»"],["По данным телеметрии","Based on telemetry","Ifølge telemetrien"],["Данные не свежие · нет связи","Stale data · no connection","Utdaterte data · ingen forbindelse"],["Команда отправлена · проверьте статус","Command sent · check the status","Kommando sendt · sjekk status"],["Красный","Red","Rød"],["Фиолет.","Violet","Fiolett"],["Белый","White","Hvit"],["Зелёный","Green","Grønn"],["Циан","Cyan","Cyan"],["Жёлтый","Yellow","Gul"],["Синий","Blue","Blå"],["Постоянно","Steady","Konstant"],["Мигание","Blink","Blink"],["Дыхание","Breathe","Pust"],["Бирюзовый","Teal","Turkis"],["Янтарный","Amber","Rav"],["Коралловый","Coral","Korall"],["Розовый","Pink","Rosa"],["Фиолетовый","Purple","Lilla"]];
+const TR = new Map(DICT.map(([r, e, n]) => [r, { en: e, no: n }]));
+const LANGS = [['ru', 'RU', 'Русский'], ['en', 'EN', 'English'], ['no', 'NO', 'Norsk']];
+let LANG = null, HS = null;
+try { LANG = localStorage.getItem('segway-lang'); } catch (e) { }
+if (!LANGS.some(l => l[0] === LANG)) { const n = (navigator.language || 'ru').toLowerCase(); LANG = n.startsWith('ru') ? 'ru' : /^(nb|nn|no)/.test(n) ? 'no' : 'en'; }
+const T = s => LANG === 'ru' ? s : ((TR.get(s) || {})[LANG] ?? s);
+const LOC = () => ({ ru: 'ru-RU', en: 'en-GB', no: 'nb-NO' })[LANG];
+const ALANG = () => LANG === 'no' ? 'nb' : LANG;
+
 let TOKEN = '';
 let hdr = {};
 const CK = 'flespi_token';
@@ -592,13 +614,13 @@ function useTok(t) {
 function logout(msg) {
   document.cookie = `${CK}=; max-age=0; path=/`;
   try { localStorage.removeItem(CK); } catch (e) {}
-  connId++; connecting = false; navId++; heroKey = null; killMap(); useTok(''); devices = []; cur = null; Object.keys(ST).forEach(k => delete ST[k]);
+  connId++; connecting = false; navId++; heroKey = null; lastT = null; killMap(); useTok(''); devices = []; cur = null; Object.keys(ST).forEach(k => delete ST[k]);
   $('list').innerHTML = ''; $('count').textContent = '';
   ['p0', 'p1', 'p2'].forEach(i => $(i).classList.remove('out-l', 'out-r'));
   ['p1', 'p2'].forEach(i => $(i).classList.add('hide'));
   $('p0').classList.remove('hide'); $('p0').appendChild($('logc')); stagger($('p0'));
   $('tok').value = '';
-  log(msg || 'Введи токен');
+  log(msg || T('Введи токен'));
   if (msg) { snack(msg); const c = $('lgc'); c.classList.remove('shk'); void c.offsetWidth; c.classList.add('shk'); }
 }
 const log = t => {
@@ -654,8 +676,7 @@ function setHero(locked, note) {
   if (key === heroKey) return;                       // не перезапускать анимацию при каждом опросе
   heroKey = key;
   h.dataset.s = u ? '' : locked ? 'locked' : 'open';
-  $('hs').textContent = u ? 'Состояние неизвестно' : locked ? 'Заблокирован' : 'Разблокирован';
-  $('hh').textContent = u ? (connecting ? 'Подключаюсь к самокату…' : conn ? 'Нажмите «Телеметрия», чтобы узнать' : 'Нет связи. Нажмите «Свежие данные»') : (note || 'По данным телеметрии');
+  HS = { u, locked, note }; heroText();
   morph(u ? 12 : locked ? 9 : 6, u ? 4 : locked ? 7 : 11);
   h.classList.remove('sw2', 'wig'); void h.offsetWidth; h.classList.add('sw2');
 }
@@ -670,9 +691,10 @@ function eq(alarm) {
   clearTimeout(eq.t); eq.t = setTimeout(() => e.classList.remove('play'), alarm ? 2600 : 1300);
 }
 // фара: индикатор и выбранная кнопка
-function hl(on) {
+let hlS;
+function hl(on) { hlS = on;
   $('hlc').dataset.on = on; $('hlon').classList.toggle('on', on); $('hloff').classList.toggle('on', !on);
-  $('hls').textContent = on ? 'Включена' : 'Выключена';
+  $('hls').textContent = on ? T('Включена') : T('Выключена');
 }
 
 // кнопка действия: spinner → галочка/крестик → обратно в исходный вид
@@ -685,8 +707,8 @@ async function act(b, fn, msg, after) {
   let j; try { j = await fn(); } catch (e) { }
   const ok = !!j && !j.errors;
   b.classList.replace('ld', ok ? 'ok' : 'er');
-  const nc = $('log').textContent.startsWith('Нет связи');
-  if (ok) snack(msg); else if ($('p0').classList.contains('hide')) snack(nc ? 'Нет связи с самокатом' : 'Не получилось — подробности в журнале');
+  const nc = $('log').textContent.startsWith(T('Нет связи'));
+  if (ok) snack(msg); else if ($('p0').classList.contains('hide')) snack(nc ? T('Нет связи с самокатом') : T('Не получилось — подробности в журнале'));
   if (!ok) wig();
   if (after) after(ok);
   setTimeout(() => b.classList.remove('ok', 'er'), 1600);
@@ -733,7 +755,7 @@ function setHue(h, save) {
   document.querySelectorAll('.sw').forEach(s => s.classList.toggle('on', +s.dataset.h === h));
   if (save) try { localStorage.setItem('segway-hue', h); } catch (e) { }
 }
-$('sws').innerHTML = HUES.map(([h, n]) => `<button class="sw" data-h="${h}" style="--sh:${h}" aria-label="${n}">${ic('check')}</button>`).join('');
+$('sws').innerHTML = HUES.map(([h, n]) => `<button class="sw" data-h="${h}" style="--sh:${h}" aria-label="${T(n)}">${ic('check')}</button>`).join('');
 $('sws').onclick = e => { const s = e.target.closest('.sw'); if (s) setHue(+s.dataset.h, true); };
 { let h = 255; try { h = +localStorage.getItem('segway-hue') || 255; } catch (e) { } setHue(h); }
 
@@ -758,7 +780,7 @@ function setConn(v) { conn = v; $('p2').classList.toggle('nc', !v); connUI(); }
 function connUI() {
   const s = conn ? 'on' : connecting ? 'c' : 'off', c = $('chip');
   if (c.dataset.s !== s) { c.dataset.s = s; c.classList.remove('pp'); void c.offsetWidth; c.classList.add('pp'); }
-  $('chipt').textContent = { on: 'На связи', c: 'Подключение…', off: 'Нет связи' }[s];
+  $('chipt').textContent = { on: T('На связи'), c: T('Подключение…'), off: T('Нет связи') }[s];
   if (connecting) kick();
   if (!$('hero').dataset.s) setHero(undefined);
 }
@@ -772,18 +794,18 @@ function connUI() {
 $('eye').onclick = () => { const t = $('tok'), h = t.type === 'password'; t.type = h ? 'text' : 'password'; $('eye').classList.toggle('vis', h); };
 
 async function load() {
-  log('Загрузка...');
+  log(T('Загрузка...'));
   try {
     const r = await fetch(API + '/all?fields=id,name,configuration', { headers: hdr });
     const j = await r.json();
-    if (r.status === 401 || r.status === 403) return logout('Токен не подошёл');
+    if (r.status === 401 || r.status === 403) return logout(T('Токен не подошёл'));
     if (!r.ok) return log(j);
     devices = (j.result || []).map(d => ({ ...d, ident: d.configuration && d.configuration.ident }));
     render(true);
     pollStatus();
-    log('Устройств: ' + devices.length);
+    log(T('Устройств: ') + devices.length);
     return true;
-  } catch (e) { log('Ошибка: ' + e); }
+  } catch (e) { log(T('Ошибка: ') + e); }
 }
 
 function render(anim) {
@@ -791,7 +813,7 @@ function render(anim) {
   $('list').innerHTML = '';
   updCount();
   const shown = devices.filter(d => ((d.name || '') + ' ' + (d.ident || '') + ' ' + d.id + ' ' + ((ST[d.id] && ST[d.id].addr) || '')).toLowerCase().includes(q));
-  if (!shown.length) { $('list').innerHTML = '<div class="empty">Ничего не найдено</div>'; return; }
+  if (!shown.length) { $('list').innerHTML = '<div class="empty">' + T('Ничего не найдено') + '</div>'; return; }
   shown.forEach((d, i) => {
     const el = document.createElement('div');
     el.className = 'dev' + (anim === true ? ' st' : ''); el.tabIndex = 0;
@@ -812,11 +834,11 @@ let GEO = {}; try { GEO = JSON.parse(localStorage.getItem('segway-geo') || '{}')
 function ago(ts) {
   if (!ts) return '—';
   const s = Math.max(0, Date.now() / 1000 - ts);
-  if (s < 10) return 'только что';
-  if (s < 60) return Math.floor(s) + ' сек назад';
-  const m = Math.floor(s / 60); if (m < 60) return m + ' мин назад';
-  const h = Math.floor(m / 60); if (h < 24) return h + ' ч назад';
-  return Math.floor(h / 24) + ' дн назад';
+  if (s < 10) return T('только что');
+  if (s < 60) return Math.floor(s) + T(' сек назад');
+  const m = Math.floor(s / 60); if (m < 60) return m + T(' мин назад');
+  const h = Math.floor(m / 60); if (h < 24) return h + T(' ч назад');
+  return Math.floor(h / 24) + T(' дн назад');
 }
 // ёмкость АКБ: flespi отдаёт её в А·ч (battery.capacity.full / battery.design.capacity) — переводим в мА·ч
 function capOf(t) {
@@ -826,10 +848,10 @@ function capOf(t) {
   const v = parseFloat(t[k]); if (!(v > 0)) return undefined;
   return Math.round(v < 1000 ? v * 1000 : v);
 }
-const mah = n => n.toLocaleString('ru-RU') + '\u00A0мА·ч';
+const mah = n => n.toLocaleString(LOC()) + '\u00A0' + T('мА·ч');
 function updCount() {
   const n = Object.values(ST).filter(s => s.conn === true).length;
-  $('count').textContent = devices.length ? 'Устройств: ' + devices.length + (Object.keys(ST).length ? ' · на связи: ' + n : '') : '';
+  $('count').textContent = devices.length ? T('Устройств: ') + devices.length + (Object.keys(ST).length ? T(' · на связи: ') + n : '') : '';
 }
 function paintRow(id) {
   const el = document.querySelector(`.dev[data-id="${id}"]`); if (!el) return;
@@ -837,14 +859,14 @@ function paintRow(id) {
   if (!s) { if (!mt.firstChild) mt.innerHTML = '<i class="sk"></i>'; return; }
   if (s.conn === true) bd.dataset.s = 'on'; else if (s.conn === false) bd.dataset.s = 'off'; else bd.removeAttribute('data-s');
   const c = [];
-  c.push(`<span class="mc"${s.conn === true ? ' data-s="on"' : ''}><i class="dot"></i>${s.conn === true ? 'На связи' : s.conn === false ? 'Нет связи' : 'Нет данных'}</span>`);
+  c.push(`<span class="mc"${s.conn === true ? ' data-s="on"' : ''}><i class="dot"></i>${s.conn === true ? T('На связи') : s.conn === false ? T('Нет связи') : T('Нет данных')}</span>`);
   if (s.ts) c.push(`<span class="mc">${ic('clock')}${ago(s.ts)}</span>`);
   if (s.bat !== undefined) c.push(`<span class="mc${+s.bat < 20 ? ' bad' : ''}">${ic('battery')}${s.bat}%</span>`);
   if (s.cap) c.push(`<span class="mc">${ic('bolt')}${mah(s.cap)}</span>`);
-  if (s.lock !== undefined) c.push(`<span class="mc ${s.lock ? 'lk' : 'op'}">${ic(s.lock ? 'lock' : 'unlock')}${s.lock ? 'Заблокирован' : 'Разблокирован'}</span>`);
+  if (s.lock !== undefined) c.push(`<span class="mc ${s.lock ? 'lk' : 'op'}">${ic(s.lock ? 'lock' : 'unlock')}${s.lock ? T('Заблокирован') : T('Разблокирован')}</span>`);
   const h = c.join('');
   if (mt.dataset.h !== h) { mt.innerHTML = h; mt.dataset.h = h; }
-  const l = s.la === undefined ? `<span>Нет позиции</span>` : `<span>${esc(s.addr || (+s.la).toFixed(5) + ', ' + (+s.lo).toFixed(5))}</span>`;
+  const l = s.la === undefined ? `<span>${T('Нет позиции')}</span>` : `<span>${esc(s.addr || (+s.la).toFixed(5) + ', ' + (+s.lo).toFixed(5))}</span>`;
   const lh = ic('pin') + l;
   loc.classList.toggle('no', s.la === undefined);
   if (loc.dataset.h !== lh) { loc.innerHTML = lh; loc.dataset.h = lh; }
@@ -882,7 +904,7 @@ async function pollStatus() {
       s.ts = ts; s.lock = v('lock.status'); s.bat = v('scooter.battery.level'); s.la = v('position.latitude'); s.lo = v('position.longitude');
       s.conn = cs[i] !== null ? cs[i] : (ts ? Date.now() / 1000 - ts < FRESH : null);
       if (s.la !== undefined) {
-        const key = (+s.la).toFixed(4) + ',' + (+s.lo).toFixed(4);
+        const key = (+s.la).toFixed(4) + ',' + (+s.lo).toFixed(4) + '|' + LANG;
         if (s.addrKey !== key) {
           if (GEO[key]) { s.addr = GEO[key]; s.addrKey = key; }
           else { s.addr = undefined; geoQueue(d.id, key, s.la, s.lo); }
@@ -905,7 +927,7 @@ function geoQueue(id, key, la, lo) {
     try {
       if (!GEO[key]) {
         wait = true;
-        const r = await _fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la}&lon=${lo}&zoom=17&addressdetails=1&accept-language=ru`);
+        const r = await _fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la}&lon=${lo}&zoom=17&addressdetails=1&accept-language=${ALANG()}`);
         const g = await r.json(), a = g.address || {};
         const road = a.road || a.pedestrian || a.footway || a.path || a.cycleway;
         const street = [road, a.house_number].filter(Boolean).join(', ');
@@ -934,14 +956,14 @@ function open(d) {
   $('dinfo').textContent = idLine(d);
   heroKey = null; connecting = true; setHero(undefined);
   nav($('p1'), $('p2'));
-  log('Выбрано #' + d.id);
+  log(T('Выбрано #') + d.id);
   connect();
 }
 
 async function connect() {
   const my = ++connId;
-  connecting = true; setConn(false); lastTs = null;
-  log('Подключение к самокату...');
+  connecting = true; setConn(false); lastTs = null; lastT = null;
+  log(T('Подключение к самокату...'));
   // всё параллельно: показать последние данные и сразу запросить свежие
   const ask = Promise.all([put('s6', {}, true), put('d0', {}, true)]);
   await status();
@@ -952,12 +974,12 @@ async function connect() {
     await status();
   }
   if (my === connId && conn) { await sleep(2000); if (my === connId) await status(); }
-  if (my === connId) { connecting = false; connUI(); log(conn ? 'Связь установлена' : 'Самокат не отвечает. Нажми «Запросить свежие данные»'); }
+  if (my === connId) { connecting = false; connUI(); log(conn ? T('Связь установлена') : T('Самокат не отвечает. Нажми «Запросить свежие данные»')); }
 }
 
 async function put(name, props, force) {
-  if (!conn && !force) return log('Нет связи с самокатом');
-  log('Отправка ' + name + '...');
+  if (!conn && !force) return log(T('Нет связи с самокатом'));
+  log(T('Отправка ') + name + '...');
   try {
     const r = await fetch(`${API}/${cur.id}/settings/${name}`, {
       method: 'PUT', headers: hdr,
@@ -966,14 +988,14 @@ async function put(name, props, force) {
     const j = await r.json();
     log(j);
     return j;
-  } catch (e) { log('Ошибка: ' + e); }
+  } catch (e) { log(T('Ошибка: ') + e); }
 }
 const send = val => put('r0', { key_time: 1, lock: val, user_id: '' });
 
 async function refresh() {
   await put('s6', {}, true);
   const j = await put('d0', {}, true);
-  log('Жду ответ самоката...');
+  log(T('Жду ответ самоката...'));
   setTimeout(status, 4000);
   return j;
 }
@@ -997,11 +1019,11 @@ function initAdv() {
 }
 initAdv();
 $('advsend').onclick = () => {
-  let props; try { props = JSON.parse($('advjson').value); } catch { snack('Кривой JSON'); wig(); return log('Кривой JSON'); }
+  let props; try { props = JSON.parse($('advjson').value); } catch { snack(T('Кривой JSON')); wig(); return log(T('Кривой JSON')); }
   const n = $('advname').value;
-  act($('advsend'), () => put(n, props), 'Команда ' + n.toUpperCase() + ' отправлена');
+  act($('advsend'), () => put(n, props), T('Команда ') + n.toUpperCase() + T(' отправлена'));
 };
-$('refresh').onclick = () => act($('refresh'), refresh, 'Запрос отправлен — жду ответ самоката');
+$('refresh').onclick = () => act($('refresh'), refresh, T('Запрос отправлен — жду ответ самоката'));
 async function playSound(v) {
   v = String(v).trim();
   const asNum = v !== '' && !isNaN(v);
@@ -1012,10 +1034,10 @@ async function playSound(v) {
   }
   return j;
 }
-$('vbeep').onclick = () => act($('vbeep'), () => playSound(2), 'Beep отправлен', ok => ok && eq(false));
-$('valarm').onclick = () => act($('valarm'), () => playSound(3), 'Тревога отправлена', ok => ok && eq(true));
-$('hlon').onclick = () => act($('hlon'), () => put('s7', { headlight_switch: true }), 'Фара включена', ok => ok && hl(true));
-$('hloff').onclick = () => act($('hloff'), () => put('s7', { headlight_switch: false }), 'Фара выключена', ok => ok && hl(false));
+$('vbeep').onclick = () => act($('vbeep'), () => playSound(2), T('Beep отправлен'), ok => ok && eq(false));
+$('valarm').onclick = () => act($('valarm'), () => playSound(3), T('Тревога отправлена'), ok => ok && eq(true));
+$('hlon').onclick = () => act($('hlon'), () => put('s7', { headlight_switch: true }), T('Фара включена'), ok => ok && hl(true));
+$('hloff').onclick = () => act($('hloff'), () => put('s7', { headlight_switch: false }), T('Фара выключена'), ok => ok && hl(false));
 // Подсветка руля: данные = [режим][цвет]. Синий кодируется отдельно (21/22/23 + 3A).
 const COLORS = [
   ['Красный', '#ef4444', 0x38], ['Фиолет.', '#a855f7', 0x3A],
@@ -1061,7 +1083,7 @@ function lightUI() {
   [...$('lcolors').children].forEach((d, i) => d.classList.toggle('on', i === lc));
   [...$('lmodes').children].forEach((b, i) => b.classList.toggle('on', i === lm));
   $('lcard').style.setProperty('--cc', COLORS[lc][1]);
-  $('lcname').textContent = COLORS[lc][0] + ' · ' + MODES[lm][0].toLowerCase();
+  lightLabels();
   $('pv').className = 'pv m' + lm;
   $('ldata').value = lightData();
   $('lhex').value = buildFrame($('ldata').value);
@@ -1069,14 +1091,14 @@ function lightUI() {
 const sendHex = hex => put('ts', { hex_command: hex.replace(/\s+/g, '') });
 lightUI();
 $('ldata').oninput = () => { try { $('lhex').value = buildFrame($('ldata').value); } catch { } };
-$('lsend').onclick = () => act($('lsend'), () => { lightUI(); return sendHex($('lhex').value); }, 'Подсветка применена', ok => ok && $('pv').classList.remove('off'));
-$('loff').onclick = () => act($('loff'), () => sendHex(buildFrame('00 00')), 'Подсветка выключена', ok => ok && $('pv').classList.add('off'));
-$('lraw').onclick = () => act($('lraw'), () => sendHex($('lhex').value), 'HEX-кадр отправлен');
-$('reboot').onclick = () => { if (confirm('Перезагрузить IoT?')) act($('reboot'), () => put('s1', { operation: 2 }), 'IoT перезагружается'); };
+$('lsend').onclick = () => act($('lsend'), () => { lightUI(); return sendHex($('lhex').value); }, T('Подсветка применена'), ok => ok && $('pv').classList.remove('off'));
+$('loff').onclick = () => act($('loff'), () => sendHex(buildFrame('00 00')), T('Подсветка выключена'), ok => ok && $('pv').classList.add('off'));
+$('lraw').onclick = () => act($('lraw'), () => sendHex($('lhex').value), T('HEX-кадр отправлен'));
+$('reboot').onclick = () => { if (confirm(T('Перезагрузить IoT?'))) act($('reboot'), () => put('s1', { operation: 2 }), T('IoT перезагружается')); };
 
 async function battery() {
-  if (!conn) return log('Нет связи с самокатом');
-  log('Отправка...');
+  if (!conn) return log(T('Нет связи с самокатом'));
+  log(T('Отправка...'));
   try {
     const r = await fetch(`${API}/${cur.id}/settings/c0`, {
       method: 'PUT', headers: hdr,
@@ -1085,12 +1107,12 @@ async function battery() {
     const j = await r.json();
     log(j);
     return j;
-  } catch (e) { log('Ошибка: ' + e); }
+  } catch (e) { log(T('Ошибка: ') + e); }
 }
 
 async function geocode(lat, lon) {
   try {
-    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1&accept-language=ru`);
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1&accept-language=${ALANG()}`);
     const j = await r.json(), a = j.address || {};
     const road = a.road || a.pedestrian || a.footway || a.path || a.cycleway;
     const street = [road, a.house_number].filter(Boolean).join(', ');
@@ -1129,11 +1151,13 @@ function paint(tiles) {
     if (!el || el.dataset.k !== x[1]) {
       const n = document.createElement('div');
       n.dataset.k = x[1]; n.style.setProperty('--i', i);
-      n.innerHTML = `<div class="k">${ic(x[0])}${x[1]}</div><div class="v"></div>`;
+      n.innerHTML = '<div class="k"></div><div class="v"></div>';
       el ? box.replaceChild(n, el) : box.appendChild(n);
       el = n;
     }
     el.className = `tile ${x[3] || ''}`;
+    const kk = el.querySelector('.k'), lab = T(x[1]);
+    if (kk.dataset.t !== lab) { kk.innerHTML = ic(x[0]) + lab; kk.dataset.t = lab; }
     const v = el.querySelector('.v');
     if (v.dataset.h !== x[2]) {
       const had = v.dataset.h !== undefined;
@@ -1148,22 +1172,13 @@ function paint(tiles) {
 }
 function moreLabel() {
   const on = $('tele').classList.contains('all'), n = $('tele').querySelectorAll('.tile.sec').length;
-  $('tmoret').textContent = on ? 'Скрыть' : 'Все показания · ' + n;
+  $('tmoret').textContent = on ? T('Скрыть') : T('Все показания · ') + n;
 }
 $('tmore').onclick = () => { const on = $('tele').classList.toggle('all'); $('tmore').classList.toggle('open', on); moreLabel(); };
 
-async function status() {
-  const my = connId;
-  log('Запрос...');
-  try {
-    const r = await fetch(`${API}/${cur.id}/telemetry/all`, { headers: hdr });
-    const j = await r.json();
-    if (my !== connId) return;
-    if (!r.ok || !j.result || !j.result[0]) return log(j);
-    const t = {};
-    const raw = j.result[0].telemetry || {};
-    for (const k in raw) t[k] = raw[k].value;
-    const ts = raw['timestamp'] ? raw['timestamp'].value : null;
+let lastT = null;
+function renderTele() {
+  const { t, ts } = lastT;
     const yn = (v, a, b) => v === undefined ? '—' : (v ? a : b);
     const num = (v, u = '') => v === undefined ? '—' : v + u;
     const NB = '\u00A0';
@@ -1173,10 +1188,10 @@ async function status() {
     const ecuOk = ecu === undefined || ecu === '0' || ecu === 0;
     const tiles = [
       ['battery', 'Заряд', num(lv, '%') + bar, 'acc'],
-      ['map', 'Запас хода', num(t['remaining.range'], NB + 'км')],
+      ['map', 'Запас хода', num(t['remaining.range'], NB + T('км'))],
       ...(capOf(t) ? [['bolt', 'Ёмкость АКБ', mah(capOf(t)), 'txt']] : []),
-      ['speed', 'Скорость', num(t['position.speed'], NB + 'км/ч')],
-      ['ruler', 'Пробег', t['total.mileage'] === undefined ? '—' : Math.round(t['total.mileage']).toLocaleString('ru-RU') + NB + 'км'],
+      ['speed', 'Скорость', num(t['position.speed'], NB + T('км/ч'))],
+      ['ruler', 'Пробег', t['total.mileage'] === undefined ? '—' : Math.round(t['total.mileage']).toLocaleString(LOC()) + NB + T('км')],
     ];
     let ll = null;
     if (t['position.latitude'] !== undefined) {
@@ -1185,49 +1200,107 @@ async function status() {
       tiles.push(['pin', 'Позиция', `<a id="addr" href="geo:${la},${lo}?q=${la},${lo}">${la}, ${lo}</a><div id="addr2" class="a2"></div><div id="addr3" class="a3"></div><div id="addr4" class="coo"></div><div id="map" class="map"></div>`, 'wide']);
     }
     tiles.push(
-      ['lock', 'Самокат', yn(t['lock.status'], 'заблокирован', 'разблокирован'), 'txt sec'],
-      ['unlock', 'Крышка АКБ', yn(t['battery.lock.status'], 'закрыта', 'открыта'), 'txt sec'],
+      ['lock', 'Самокат', yn(t['lock.status'], T('заблокирован'), T('разблокирован')), 'txt sec'],
+      ['unlock', 'Крышка АКБ', yn(t['battery.lock.status'], T('закрыта'), T('открыта')), 'txt sec'],
       ['bolt', 'Режим скорости', num(t['speed.mode']), 'sec'],
       ['thermo', 'Темп. АКБ', num(t['battery.temperature.1'], '°C'), 'sec'],
       ['signal', 'GSM', num(t['gsm.signal.level'], '%'), 'sec'],
-      ['report', 'Ошибка ECU', ecu === undefined ? '—' : (ecuOk ? 'нет' : ecu), ecuOk ? 'txt sec' : 'txt bad'],
-      ['warn', 'Падение', yn(t['fall.alarm.status'], 'тревога', 'нет'), t['fall.alarm.status'] ? 'txt bad' : 'txt sec'],
-      ['clock', 'Обновлено', ts ? new Date(ts * 1000).toLocaleString('ru-RU') : '—', 'wide sec'],
+      ['report', 'Ошибка ECU', ecu === undefined ? '—' : (ecuOk ? T('нет') : ecu), ecuOk ? 'txt sec' : 'txt bad'],
+      ['warn', 'Падение', yn(t['fall.alarm.status'], T('тревога'), T('нет')), t['fall.alarm.status'] ? 'txt bad' : 'txt sec'],
+      ['clock', 'Обновлено', ts ? new Date(ts * 1000).toLocaleString(LOC()) : '—', 'wide sec'],
     );
     const keys = Object.keys(t).sort();
     $('raw').textContent = keys.map(k => k + ' = ' + (typeof t[k] === 'object' ? JSON.stringify(t[k]) : t[k])).join('\n');
-    $('rawn').textContent = keys.length + ' параметров' + (keys.some(k => /capac/i.test(k)) ? ' · есть capacity' : '');
+    $('rawn').textContent = keys.length + T(' параметров') + (keys.some(k => /capac/i.test(k)) ? T(' · есть capacity') : '');
     const posChanged = paint(tiles);
+  return { ll, posChanged };
+}
+
+async function status() {
+  const my = connId;
+  log(T('Запрос...'));
+  try {
+    const r = await fetch(`${API}/${cur.id}/telemetry/all`, { headers: hdr });
+    const j = await r.json();
+    if (my !== connId) return;
+    if (!r.ok || !j.result || !j.result[0]) return log(j);
+    const t = {};
+    const raw = j.result[0].telemetry || {};
+    for (const k in raw) t[k] = raw[k].value;
+    const ts = raw['timestamp'] ? raw['timestamp'].value : null;
+    lastT = { t, ts }; const { ll, posChanged } = renderTele();
     if (ts && ((lastTs && ts > lastTs) || Date.now() / 1000 - ts < 60)) setConn(true);
     if (ts) lastTs = ts;
     setHero(t['lock.status'] === undefined ? undefined : !!t['lock.status'], conn ? undefined : 'Данные не свежие · нет связи');
-    log(conn ? 'Статус обновлён' : 'Статус обновлён (данные не свежие, связи нет)');
+    log(conn ? T('Статус обновлён') : T('Статус обновлён (данные не свежие, связи нет)'));
     if (ll) {
       if (posChanged) geocode(ll[0], ll[1]);
       if (!lmap || lmap._container !== $('map')) showMap(+ll[0], +ll[1]);
     } else killMap();
     return true;
-  } catch (e) { log('Ошибка: ' + e); }
+  } catch (e) { log(T('Ошибка: ') + e); }
 }
 
-$('load').onclick = () => act($('load'), load, 'Список обновлён');
+$('load').onclick = () => act($('load'), load, T('Список обновлён'));
 $('filter').oninput = () => render();
-$('back').onclick = () => { connId++; connecting = false; setConn(false); killMap(); $('tele').innerHTML = ''; $('tele').classList.remove('all'); $('tmore').classList.remove('open'); nav($('p2'), $('p1'), true); load(); };
-$('unlock').onclick = () => act($('unlock'), () => send(UNLOCK_VALUE), 'Команда «Разблокировать» отправлена', ok => ok && setHero(false, 'Команда отправлена · проверьте статус'));
-$('dolock').onclick = () => act($('dolock'), () => send(LOCK_VALUE), 'Команда «Заблокировать» отправлена', ok => ok && setHero(true, 'Команда отправлена · проверьте статус'));
-$('rawcopy').onclick = () => act($('rawcopy'), async () => { await navigator.clipboard.writeText($('raw').textContent); return {}; }, 'Скопировано');
-$('status').onclick = () => act($('status'), status, 'Статус обновлён');
-$('battery').onclick = () => act($('battery'), battery, 'Команда на открытие крышки отправлена');
+$('back').onclick = () => { lastT = null; connId++; connecting = false; setConn(false); killMap(); $('tele').innerHTML = ''; $('tele').classList.remove('all'); $('tmore').classList.remove('open'); nav($('p2'), $('p1'), true); load(); };
+$('unlock').onclick = () => act($('unlock'), () => send(UNLOCK_VALUE), T('Команда «Разблокировать» отправлена'), ok => ok && setHero(false, 'Команда отправлена · проверьте статус'));
+$('dolock').onclick = () => act($('dolock'), () => send(LOCK_VALUE), T('Команда «Заблокировать» отправлена'), ok => ok && setHero(true, 'Команда отправлена · проверьте статус'));
+$('rawcopy').onclick = () => act($('rawcopy'), async () => { await navigator.clipboard.writeText($('raw').textContent); return {}; }, T('Скопировано'));
+$('status').onclick = () => act($('status'), status, T('Статус обновлён'));
+$('battery').onclick = () => act($('battery'), battery, T('Команда на открытие крышки отправлена'));
 setConn(false);
 $('login').onclick = () => {
   const t = $('tok').value.trim();
-  if (!t) { const c = $('lgc'); c.classList.remove('shk'); void c.offsetWidth; c.classList.add('shk'); snack('Введи токен'); return log('Введи токен'); }
+  if (!t) { const c = $('lgc'); c.classList.remove('shk'); void c.offsetWidth; c.classList.add('shk'); snack(T('Введи токен')); return log(T('Введи токен')); }
   setTok(t);
   nav($('p0'), $('p1'));
   load();
 };
 $('tok').onkeydown = e => { if (e.key === 'Enter') $('login').click(); };
-$('logout').onclick = () => { if (confirm('Выйти и забыть токен?')) logout('Вышел'); };
+$('logout').onclick = () => { if (confirm(T('Выйти и забыть токен?'))) logout(T('Вышел')); };
+/* ───────── применение языка ───────── */
+function heroText() {
+  if (!HS) return;
+  const { u, locked, note } = HS;
+  $('hs').textContent = u ? T('Состояние неизвестно') : locked ? T('Заблокирован') : T('Разблокирован');
+  $('hh').textContent = u ? (connecting ? T('Подключаюсь к самокату…') : conn ? T('Нажмите «Телеметрия», чтобы узнать') : T('Нет связи. Нажмите «Свежие данные»')) : T(note || 'По данным телеметрии');
+}
+function lightLabels() {
+  [...$('lcolors').children].forEach((d, i) => { d.title = T(COLORS[i][0]); d.setAttribute('aria-label', d.title); });
+  [...$('lmodes').children].forEach((b, i) => b.textContent = T(MODES[i][0]));
+  $('lcname').textContent = T(COLORS[lc][0]) + ' · ' + T(MODES[lm][0]).toLowerCase();
+}
+const TN = [], TA = [];
+{
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; n = w.nextNode();) { const k = n.nodeValue.trim(); if (TR.has(k)) TN.push([n, k]); }
+  document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el => ['placeholder', 'aria-label', 'title'].forEach(a => {
+    const k = el.getAttribute(a); if (k && TR.has(k)) TA.push([el, a, k]);
+  }));
+  document.querySelectorAll('.lang').forEach(el => {
+    el.setAttribute('role', 'group');
+    el.innerHTML = LANGS.map(([c, s, n]) => `<button type="button" data-l="${c}" lang="${c === 'no' ? 'nb' : c}" title="${n}" aria-label="${n}">${s}</button>`).join('');
+  });
+}
+function applyLang() {
+  document.documentElement.lang = ALANG();
+  document.querySelectorAll('.lang').forEach(el => {
+    el.style.setProperty('--li', LANGS.findIndex(l => l[0] === LANG));
+    el.querySelectorAll('button').forEach(b => { const on = b.dataset.l === LANG; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  });
+  TN.forEach(([n, k]) => n.nodeValue = T(k));
+  TA.forEach(([el, a, k]) => el.setAttribute(a, T(k)));
+  document.querySelectorAll('.sw').forEach((s, i) => s.setAttribute('aria-label', T(HUES[i][1])));
+  updCount(); connUI(); heroText(); moreLabel(); lightLabels();
+  if (hlS !== undefined) hl(hlS);
+  if (devices.length) { render(); pollStatus(); }
+  if (lastT) { renderTele(); const p = lastT.t; if (p['position.latitude'] !== undefined) geocode(p['position.latitude'], p['position.longitude']); }
+}
+function setLang(l) { LANG = l; try { localStorage.setItem('segway-lang', l); } catch (e) { } applyLang(); }
+document.addEventListener('click', e => { const b = e.target.closest('.lang button'); if (b && b.dataset.l !== LANG) setLang(b.dataset.l); });
+applyLang();
+
 const saved = getTok();
 if (saved) { useTok(saved); $('p1').classList.remove('hide'); stagger($('p1')); load(); }
 else logout();
