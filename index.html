@@ -341,6 +341,47 @@
   .app > .lang { position:absolute; top:calc(env(safe-area-inset-top) + 14px); right:70px; }
   #p1 .big { padding-right:calc(200px * var(--c)); }
 
+  /* карта и шиты */
+  #p1 { position:fixed; inset:0; max-width:none; margin:0; z-index:3; background:var(--bg); overflow:hidden; }
+  #gmap { position:absolute; inset:0; isolation:isolate; }
+  .fab { position:absolute; z-index:6; min-width:56px; height:56px; border-radius:20px; display:grid; place-items:center; background:var(--s1); color:var(--on); box-shadow:0 2px 10px rgba(0,0,0,.22), 0 0 0 1px color-mix(in srgb, var(--ol) 18%, transparent); }
+  .fab:active { border-radius:28px; }
+  .fab.tl { left:16px; top:calc(env(safe-area-inset-top) + 16px); }
+  .gb { position:absolute; z-index:6; left:16px; right:16px; bottom:calc(env(safe-area-inset-bottom) + 16px); display:flex; align-items:center; justify-content:space-between; gap:12px; transition:transform .55s var(--spring), opacity .3s; }
+  .gb .fab { position:relative; }
+  #p1.sel .gb { transform:translateY(160%); opacity:0; pointer-events:none; }
+  .fab.ext { flex:1; max-width:260px; display:flex; gap:10px; padding:0 20px; background:var(--p); color:var(--on-p); border-radius:28px; font-weight:700; font-size:1.0625rem; justify-content:center; }
+  .fab.ext b { min-width:26px; height:26px; padding:0 8px; border-radius:13px; display:grid; place-items:center; background:var(--on-p); color:var(--p); font-size:.8125rem; } .fab.ext b:empty { display:none; }
+  .scrim { position:absolute; inset:0; z-index:7; background:rgba(0,0,0,.4); opacity:0; pointer-events:none; transition:opacity .35s; } .scrim.on { opacity:1; pointer-events:auto; }
+  .sheet { position:absolute; z-index:8; left:0; right:0; bottom:0; margin:0 auto; max-width:640px; background:var(--s1); border-radius:28px 28px 0 0; padding:12px 16px calc(16px + env(safe-area-inset-bottom)); max-height:86svh; display:flex; flex-direction:column; box-shadow:0 -4px 24px rgba(0,0,0,.25); transform:translateY(105%); visibility:hidden; transition:transform .55s var(--spring), visibility 0s .55s; }
+  .sheet.on { transform:none; visibility:visible; transition:transform .55s var(--spring), visibility 0s; }
+  .sheet.tall::before { content:""; width:32px; height:4px; border-radius:2px; background:var(--ol); opacity:.5; margin:0 auto 8px; }
+  #sdev { left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); border-radius:28px; }
+  .sh-t { display:flex; align-items:center; gap:12px; padding:0 0 12px; font-weight:700; font-size:1.375rem; line-height:1.2; } .sh-t small { display:block; font-size:.8125rem; font-weight:500; color:var(--onv); margin-top:2px; } .sh-t .ib { margin-left:auto; }
+  .sbody { overflow:auto; min-height:0; overscroll-behavior:contain; }
+  .sact { display:flex; gap:8px; margin-top:12px; } .sact .fb { flex:1; } .sact .ib { width:56px; height:56px; background:var(--s3); color:var(--on); }
+  #sdev .dev { cursor:default; border-radius:24px; } #sdev .dev:hover { background:var(--s2); }
+  #slist .search { margin:0 0 12px; }
+  .gp { background:none; border:0; }
+  .pin { position:relative; width:46px; height:46px; border-radius:16px; display:grid; place-items:center; background:var(--p); color:var(--on-p); border:2px solid var(--bg); box-shadow:0 3px 10px rgba(0,0,0,.35); transform-origin:50% 100%; transition:transform .45s var(--spring), box-shadow .3s; }
+  .pin::after { content:""; position:absolute; left:50%; bottom:-7px; width:12px; height:12px; background:inherit; border-right:2px solid var(--bg); border-bottom:2px solid var(--bg); transform:translateX(-50%) rotate(45deg); border-radius:0 0 4px 0; z-index:-1; }
+  .pin .i { width:24px; height:24px; margin-top:-6px; }
+  .pin .pb { position:absolute; left:11px; right:11px; bottom:6px; height:4px; border-radius:2px; background:color-mix(in srgb, currentColor 28%, transparent); overflow:hidden; } .pin .pb b { display:block; height:100%; background:currentColor; border-radius:2px; }
+  .pin.off { background:var(--s4); color:var(--onv); } .pin.low { background:var(--erc); color:var(--on-erc); }
+  .pin.sel { transform:scale(1.25); box-shadow:0 0 0 5px color-mix(in srgb, var(--p) 35%, transparent), 0 4px 14px rgba(0,0,0,.4); }
+  .cl { width:48px; height:48px; border-radius:50%; display:grid; place-items:center; background:var(--on); color:var(--bg); font-weight:700; font-size:1.125rem; border:3px solid var(--bg); box-shadow:0 3px 10px rgba(0,0,0,.35); font-variant-numeric:tabular-nums; }
+  .me { width:20px; height:20px; border-radius:50%; background:#2563eb; border:3px solid #fff; box-shadow:0 0 0 8px rgba(37,99,235,.2), 0 2px 6px rgba(0,0,0,.3); }
+
+  .fab.tr2 { right:16px; top:calc(env(safe-area-inset-top) + 16px); }
+  .fab.tr2 b { position:absolute; top:6px; right:6px; min-width:20px; height:20px; padding:0 5px; border-radius:10px; display:grid; place-items:center; background:var(--p); color:var(--on-p); font-size:.6875rem; } .fab.tr2 b:empty { display:none; }
+  .fab.on { background:var(--pc); color:var(--on-pc); } .fab.seek .i { animation:spin 1s linear infinite; }
+  .leaflet-bottom.leaflet-right { bottom:calc(92px + env(safe-area-inset-bottom)); }
+  .scan { position:absolute; inset:0; z-index:20; background:#000; display:none; } .scan.on { display:block; }
+  .scan video { width:100%; height:100%; object-fit:cover; }
+  .sfr { position:absolute; left:50%; top:44%; width:min(70vw,300px); aspect-ratio:1; transform:translate(-50%,-50%); border-radius:28px; border:3px solid #fff; box-shadow:0 0 0 100vmax rgba(0,0,0,.55); }
+  .scan p { position:absolute; left:24px; right:24px; top:calc(44% + min(35vw,150px) + 28px); text-align:center; color:#fff; font-weight:600; }
+  .sxq { position:absolute; left:16px; top:calc(env(safe-area-inset-top) + 16px); background:rgba(255,255,255,.18); color:#fff; }
+
   /* адаптив: планшет и десктоп */
   .rc { min-width:0; }
   @media (min-width:900px) {
@@ -391,6 +432,10 @@
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4V5z"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><path d="M9.5 6.5v3h-3v-3h3M11 5H5v6h6V5zm-1.5 9.5v3h-3v-3h3M11 13H5v6h6v-6zm6.5-6.5v3h-3v-3h3M19 5h-6v6h6V5zm-6 8h1.5v1.5H13V13zm1.5 1.5H16V16h-1.5v-1.5zM16 13h1.5v1.5H16V13zm-3 3h1.5v1.5H13V16zm1.5 1.5H16V19h-1.5v-1.5zM16 16h1.5v1.5H16V16zm1.5-1.5H19V16h-1.5v-1.5zm0 3H19V19h-1.5v-1.5zM22 7h-2V4h-3V2h5v5zm0 15v-5h-2v3h-3v2h5zM2 22h5v-2H4v-3H2v5zM2 2v5h2V4h3V2H2z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+  <symbol id="i-locate" viewBox="0 0 24 24"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></symbol>
 </svg>
 
 <!-- Страница 0: вход -->
@@ -412,20 +457,27 @@
   </div>
 </div>
 
-<!-- Страница 1: список -->
+<!-- Страница 1: карта -->
 <div id="p1" class="pg hide">
-  <header class="app">
-    <h1 class="big">Самокаты</h1>
-    <div class="sub" id="count"></div>
-    <div class="lang"></div>
-    <button class="ib tr" id="logout" aria-label="Выйти"><svg class="i"><use href="#i-logout"/></svg></button>
-  </header>
-  <div class="search">
-    <svg class="i"><use href="#i-search"/></svg>
-    <input id="filter" placeholder="Поиск" autocomplete="off" enterkeyhint="search">
-    <button class="ib act" id="load" aria-label="Обновить список"><svg class="i"><use href="#i-refresh"/></svg></button>
+  <div id="gmap"></div>
+  <button class="fab tl" id="menub" aria-label="Меню"><svg class="i"><use href="#i-menu"/></svg></button>
+  <button class="fab tr2" id="listb" aria-label="Список"><svg class="i"><use href="#i-list"/></svg><b id="lbn"></b></button>
+  <div class="gb">
+    <button class="fab act" id="load" aria-label="Обновить список"><svg class="i"><use href="#i-refresh"/></svg></button>
+    <button class="fab ext" id="scanb"><svg class="i"><use href="#i-qr"/></svg><span>Сканировать</span></button>
+    <button class="fab" id="locb" aria-label="Моё местоположение"><svg class="i"><use href="#i-locate"/></svg></button>
   </div>
-  <div id="list"></div>
+  <div class="scan" id="scan"><video id="scv" playsinline muted></video><div class="sfr"></div><p>Наведите камеру на QR-код</p><button class="ib sxq" id="scx" aria-label="Закрыть"><svg class="i"><use href="#i-close"/></svg></button></div>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sdev"></div>
+  <div class="sheet tall" id="slist">
+    <div class="sh-t"><span>Самокаты<small id="count"></small></span><button class="ib sx" aria-label="Закрыть"><svg class="i"><use href="#i-close"/></svg></button></div>
+    <div class="search"><svg class="i"><use href="#i-search"/></svg><input id="filter" placeholder="Поиск" autocomplete="off" enterkeyhint="search"></div>
+    <div class="sbody"><div id="list"></div></div>
+  </div>
+  <div class="sheet tall" id="smenu">
+    <div class="sh-t"><span>Меню</span><button class="ib sx" aria-label="Закрыть"><svg class="i"><use href="#i-close"/></svg></button></div>
+    <div class="sbody" id="menubody">
   <div class="card" style="margin-top:20px">
     <div class="ch"><span class="ic s"><svg class="i"><use href="#i-palette"/></svg></span>Цвет темы</div>
     <div class="sws" id="sws"></div>
@@ -436,6 +488,8 @@
     </div>
   </div>
 
+      <div class="card"><div class="ch"><span class="ic s"><svg class="i"><use href="#i-palette"/></svg></span>Язык</div><div class="lang"></div></div>
+      <button class="fb" id="logout" style="margin-bottom:12px"><svg class="i"><use href="#i-logout"/></svg>Выйти</button>
   <details class="card logc" id="logc">
     <summary>
       <span class="ic s"><svg class="i"><use href="#i-report"/></svg></span>
@@ -444,6 +498,8 @@
     </summary>
     <div class="dbody"><pre id="log">Готов.</pre></div>
   </details>
+    </div>
+  </div>
 </div>
 
 <!-- Страница 2: управление -->
@@ -583,7 +639,7 @@ const UNLOCK_VALUE = 0, LOCK_VALUE = 1;
 
 const $ = id => document.getElementById(id);
 /* ───────── Языки: RU / EN / NO ───────── */
-const DICT = [["Вход","Sign in","Logg inn"],["Введите токен flespi, чтобы управлять самокатами","Enter your flespi token to control your scooters","Skriv inn flespi-tokenet for å styre scooterne"],["Flespi токен","Flespi token","Flespi-token"],["Показать токен","Show token","Vis token"],["Войти","Sign in","Logg inn"],["Токен хранится только в cookie этого браузера и отправляется только на flespi.io.","The token is stored only in this browser’s cookie and is sent only to flespi.io.","Tokenet lagres bare i informasjonskapselen i denne nettleseren og sendes kun til flespi.io."],["Самокаты","Scooters","Scootere"],["Выйти","Sign out","Logg ut"],["Поиск","Search","Søk"],["Обновить список","Refresh list","Oppdater listen"],["Цвет темы","Theme color","Temafarge"],["Показывать IMEI","Show IMEI","Vis IMEI"],["В списке и на экране самоката","In the list and on the scooter screen","I listen og på scooterskjermen"],["Журнал","Log","Logg"],["Готов.","Ready.","Klar."],["Назад","Back","Tilbake"],["Разблокировать","Unlock","Lås opp"],["Заблокировать","Lock","Lås"],["Крышка АКБ","Battery cover","Batterilokk"],["Открыть","Open","Åpne"],["Телеметрия","Telemetry","Telemetri"],["Статус","Status","Status"],["Свежие данные","Fresh data","Ferske data"],["Запросить","Request","Be om"],["Перезагрузить","Reboot","Start på nytt"],["Все показания","All readings","Alle målinger"],["Фара","Headlight","Frontlykt"],["Включить или выключить","Turn on or off","Slå på eller av"],["Включить","Turn on","Slå på"],["Выключить","Turn off","Slå av"],["Подсветка руля","Handlebar light","Styrelys"],["Применить","Apply","Bruk"],["Выкл","Off","Av"],["HEX вручную","Manual HEX","HEX manuelt"],["Данные","Data","Data"],["HEX-кадр","HEX frame","HEX-ramme"],["напр. 92 38","e.g. 92 38","f.eks. 92 38"],["Отправить HEX","Send HEX","Send HEX"],["Звук","Sound","Lyd"],["Beep и тревога","Beep and alarm","Pip og alarm"],["Тревога","Alarm","Alarm"],["Расширенно","Advanced","Avansert"],["Любая настройка","Any setting","Hvilken som helst innstilling"],["Команда","Command","Kommando"],["Параметры (JSON)","Parameters (JSON)","Parametere (JSON)"],["Отправить","Send","Send"],["Все параметры","All parameters","Alle parametere"],["Сырая телеметрия из flespi","Raw telemetry from flespi","Rå telemetri fra flespi"],["Скопировать всё","Copy all","Kopier alt"],["Нажмите «Телеметрия»","Press “Telemetry”","Trykk «Telemetri»"],["Введи токен","Enter your token","Skriv inn tokenet"],["Вышел","Signed out","Logget ut"],["Токен не подошёл","Token rejected","Tokenet ble avvist"],["Загрузка...","Loading...","Laster..."],["Устройств: ","Devices: ","Enheter: "],[" · на связи: "," · online: "," · tilkoblet: "],["Ошибка: ","Error: ","Feil: "],["Выбрано #","Selected #","Valgt #"],["Подключение к самокату...","Connecting to the scooter...","Kobler til scooteren..."],["Связь установлена","Connected","Tilkobling opprettet"],["Самокат не отвечает. Нажми «Запросить свежие данные»","The scooter is not responding. Tap “Fresh data”","Scooteren svarer ikke. Trykk «Ferske data»"],["Нет связи с самокатом","No connection to the scooter","Ingen forbindelse med scooteren"],["Нет связи","No connection","Ingen forbindelse"],["Отправка ","Sending ","Sender "],["Отправка...","Sending...","Sender..."],["Жду ответ самоката...","Waiting for the scooter...","Venter på svar fra scooteren..."],["Запрос...","Requesting...","Henter..."],["Статус обновлён","Status updated","Status oppdatert"],["Статус обновлён (данные не свежие, связи нет)","Status updated (stale data, no connection)","Status oppdatert (utdaterte data, ingen forbindelse)"],["Кривой JSON","Invalid JSON","Ugyldig JSON"],["Не получилось — подробности в журнале","Failed — see the log for details","Mislyktes – se loggen for detaljer"],["Список обновлён","List refreshed","Listen er oppdatert"],["Команда «Разблокировать» отправлена","“Unlock” command sent","«Lås opp»-kommando sendt"],["Команда «Заблокировать» отправлена","“Lock” command sent","«Lås»-kommando sendt"],["Скопировано","Copied","Kopiert"],["Команда на открытие крышки отправлена","Cover-open command sent","Kommando om å åpne lokket er sendt"],["Команда ","Command ","Kommando "],[" отправлена"," sent"," sendt"],["Запрос отправлен — жду ответ самоката","Request sent — waiting for the scooter","Forespørsel sendt – venter på scooteren"],["Beep отправлен","Beep sent","Pip sendt"],["Тревога отправлена","Alarm sent","Alarm sendt"],["Фара включена","Headlight on","Frontlykten er på"],["Фара выключена","Headlight off","Frontlykten er av"],["Подсветка применена","Light applied","Lys aktivert"],["Подсветка выключена","Light turned off","Lys slått av"],["HEX-кадр отправлен","HEX frame sent","HEX-ramme sendt"],["IoT перезагружается","IoT is rebooting","IoT starter på nytt"],["Выйти и забыть токен?","Sign out and forget the token?","Logge ut og glemme tokenet?"],["Перезагрузить IoT?","Reboot IoT?","Starte IoT på nytt?"],["Включена","On","På"],["Выключена","Off","Av"],["На связи","Online","Tilkoblet"],["Подключение…","Connecting…","Kobler til…"],["Нет данных","No data","Ingen data"],["Заблокирован","Locked","Låst"],["Разблокирован","Unlocked","Låst opp"],["Нет позиции","No position","Ingen posisjon"],["Ничего не найдено","Nothing found","Ingen treff"],["только что","just now","nå nettopp"],[" сек назад"," s ago"," sek siden"],[" мин назад"," min ago"," min siden"],[" ч назад"," h ago"," t siden"],[" дн назад"," d ago"," d siden"],["мА·ч","mAh","mAh"],["Скрыть","Hide","Skjul"],["Все показания · ","All readings · ","Alle målinger · "],[" параметров"," parameters"," parametere"],[" · есть capacity"," · has capacity"," · har capacity"],["км","km","km"],["км/ч","km/h","km/t"],["заблокирован","locked","låst"],["разблокирован","unlocked","låst opp"],["закрыта","closed","lukket"],["открыта","open","åpen"],["нет","none","ingen"],["тревога","alarm","alarm"],["Заряд","Charge","Lading"],["Запас хода","Range","Rekkevidde"],["Ёмкость АКБ","Battery capacity","Batterikapasitet"],["Скорость","Speed","Hastighet"],["Пробег","Mileage","Kilometerstand"],["Позиция","Position","Posisjon"],["Самокат","Scooter","Scooter"],["Режим скорости","Speed mode","Hastighetsmodus"],["Темп. АКБ","Battery temp.","Batteritemp."],["Ошибка ECU","ECU error","ECU-feil"],["Падение","Fall","Fall"],["Обновлено","Updated","Oppdatert"],["Состояние неизвестно","State unknown","Ukjent tilstand"],["Подключаюсь к самокату…","Connecting to the scooter…","Kobler til scooteren…"],["Нажмите «Телеметрия», чтобы узнать","Press “Telemetry” to find out","Trykk «Telemetri» for å se"],["Нет связи. Нажмите «Свежие данные»","No connection. Press “Fresh data”","Ingen forbindelse. Trykk «Ferske data»"],["По данным телеметрии","Based on telemetry","Ifølge telemetrien"],["Данные не свежие · нет связи","Stale data · no connection","Utdaterte data · ingen forbindelse"],["Команда отправлена · проверьте статус","Command sent · check the status","Kommando sendt · sjekk status"],["Красный","Red","Rød"],["Фиолет.","Violet","Fiolett"],["Белый","White","Hvit"],["Зелёный","Green","Grønn"],["Циан","Cyan","Cyan"],["Жёлтый","Yellow","Gul"],["Синий","Blue","Blå"],["Постоянно","Steady","Konstant"],["Мигание","Blink","Blink"],["Дыхание","Breathe","Pust"],["Бирюзовый","Teal","Turkis"],["Янтарный","Amber","Rav"],["Коралловый","Coral","Korall"],["Розовый","Pink","Rosa"],["Фиолетовый","Purple","Lilla"]];
+const DICT = [["Вход","Sign in","Logg inn"],["Введите токен flespi, чтобы управлять самокатами","Enter your flespi token to control your scooters","Skriv inn flespi-tokenet for å styre scooterne"],["Flespi токен","Flespi token","Flespi-token"],["Показать токен","Show token","Vis token"],["Войти","Sign in","Logg inn"],["Токен хранится только в cookie этого браузера и отправляется только на flespi.io.","The token is stored only in this browser’s cookie and is sent only to flespi.io.","Tokenet lagres bare i informasjonskapselen i denne nettleseren og sendes kun til flespi.io."],["Самокаты","Scooters","Scootere"],["Выйти","Sign out","Logg ut"],["Поиск","Search","Søk"],["Обновить список","Refresh list","Oppdater listen"],["Цвет темы","Theme color","Temafarge"],["Показывать IMEI","Show IMEI","Vis IMEI"],["В списке и на экране самоката","In the list and on the scooter screen","I listen og på scooterskjermen"],["Журнал","Log","Logg"],["Готов.","Ready.","Klar."],["Назад","Back","Tilbake"],["Разблокировать","Unlock","Lås opp"],["Заблокировать","Lock","Lås"],["Крышка АКБ","Battery cover","Batterilokk"],["Открыть","Open","Åpne"],["Телеметрия","Telemetry","Telemetri"],["Статус","Status","Status"],["Свежие данные","Fresh data","Ferske data"],["Запросить","Request","Be om"],["Перезагрузить","Reboot","Start på nytt"],["Все показания","All readings","Alle målinger"],["Фара","Headlight","Frontlykt"],["Включить или выключить","Turn on or off","Slå på eller av"],["Включить","Turn on","Slå på"],["Выключить","Turn off","Slå av"],["Подсветка руля","Handlebar light","Styrelys"],["Применить","Apply","Bruk"],["Выкл","Off","Av"],["HEX вручную","Manual HEX","HEX manuelt"],["Данные","Data","Data"],["HEX-кадр","HEX frame","HEX-ramme"],["напр. 92 38","e.g. 92 38","f.eks. 92 38"],["Отправить HEX","Send HEX","Send HEX"],["Звук","Sound","Lyd"],["Beep и тревога","Beep and alarm","Pip og alarm"],["Тревога","Alarm","Alarm"],["Расширенно","Advanced","Avansert"],["Любая настройка","Any setting","Hvilken som helst innstilling"],["Команда","Command","Kommando"],["Параметры (JSON)","Parameters (JSON)","Parametere (JSON)"],["Отправить","Send","Send"],["Все параметры","All parameters","Alle parametere"],["Сырая телеметрия из flespi","Raw telemetry from flespi","Rå telemetri fra flespi"],["Скопировать всё","Copy all","Kopier alt"],["Нажмите «Телеметрия»","Press “Telemetry”","Trykk «Telemetri»"],["Введи токен","Enter your token","Skriv inn tokenet"],["Вышел","Signed out","Logget ut"],["Токен не подошёл","Token rejected","Tokenet ble avvist"],["Загрузка...","Loading...","Laster..."],["Устройств: ","Devices: ","Enheter: "],[" · на связи: "," · online: "," · tilkoblet: "],["Ошибка: ","Error: ","Feil: "],["Выбрано #","Selected #","Valgt #"],["Подключение к самокату...","Connecting to the scooter...","Kobler til scooteren..."],["Связь установлена","Connected","Tilkobling opprettet"],["Самокат не отвечает. Нажми «Запросить свежие данные»","The scooter is not responding. Tap “Fresh data”","Scooteren svarer ikke. Trykk «Ferske data»"],["Нет связи с самокатом","No connection to the scooter","Ingen forbindelse med scooteren"],["Нет связи","No connection","Ingen forbindelse"],["Отправка ","Sending ","Sender "],["Отправка...","Sending...","Sender..."],["Жду ответ самоката...","Waiting for the scooter...","Venter på svar fra scooteren..."],["Запрос...","Requesting...","Henter..."],["Статус обновлён","Status updated","Status oppdatert"],["Статус обновлён (данные не свежие, связи нет)","Status updated (stale data, no connection)","Status oppdatert (utdaterte data, ingen forbindelse)"],["Кривой JSON","Invalid JSON","Ugyldig JSON"],["Не получилось — подробности в журнале","Failed — see the log for details","Mislyktes – se loggen for detaljer"],["Список обновлён","List refreshed","Listen er oppdatert"],["Команда «Разблокировать» отправлена","“Unlock” command sent","«Lås opp»-kommando sendt"],["Команда «Заблокировать» отправлена","“Lock” command sent","«Lås»-kommando sendt"],["Скопировано","Copied","Kopiert"],["Команда на открытие крышки отправлена","Cover-open command sent","Kommando om å åpne lokket er sendt"],["Команда ","Command ","Kommando "],[" отправлена"," sent"," sendt"],["Запрос отправлен — жду ответ самоката","Request sent — waiting for the scooter","Forespørsel sendt – venter på scooteren"],["Beep отправлен","Beep sent","Pip sendt"],["Тревога отправлена","Alarm sent","Alarm sendt"],["Фара включена","Headlight on","Frontlykten er på"],["Фара выключена","Headlight off","Frontlykten er av"],["Подсветка применена","Light applied","Lys aktivert"],["Подсветка выключена","Light turned off","Lys slått av"],["HEX-кадр отправлен","HEX frame sent","HEX-ramme sendt"],["IoT перезагружается","IoT is rebooting","IoT starter på nytt"],["Выйти и забыть токен?","Sign out and forget the token?","Logge ut og glemme tokenet?"],["Перезагрузить IoT?","Reboot IoT?","Starte IoT på nytt?"],["Включена","On","På"],["Выключена","Off","Av"],["На связи","Online","Tilkoblet"],["Подключение…","Connecting…","Kobler til…"],["Нет данных","No data","Ingen data"],["Заблокирован","Locked","Låst"],["Разблокирован","Unlocked","Låst opp"],["Нет позиции","No position","Ingen posisjon"],["Ничего не найдено","Nothing found","Ingen treff"],["только что","just now","nå nettopp"],[" сек назад"," s ago"," sek siden"],[" мин назад"," min ago"," min siden"],[" ч назад"," h ago"," t siden"],[" дн назад"," d ago"," d siden"],["мА·ч","mAh","mAh"],["Скрыть","Hide","Skjul"],["Все показания · ","All readings · ","Alle målinger · "],[" параметров"," parameters"," parametere"],[" · есть capacity"," · has capacity"," · har capacity"],["км","km","km"],["км/ч","km/h","km/t"],["заблокирован","locked","låst"],["разблокирован","unlocked","låst opp"],["закрыта","closed","lukket"],["открыта","open","åpen"],["нет","none","ingen"],["тревога","alarm","alarm"],["Заряд","Charge","Lading"],["Запас хода","Range","Rekkevidde"],["Ёмкость АКБ","Battery capacity","Batterikapasitet"],["Скорость","Speed","Hastighet"],["Пробег","Mileage","Kilometerstand"],["Позиция","Position","Posisjon"],["Самокат","Scooter","Scooter"],["Режим скорости","Speed mode","Hastighetsmodus"],["Темп. АКБ","Battery temp.","Batteritemp."],["Ошибка ECU","ECU error","ECU-feil"],["Падение","Fall","Fall"],["Обновлено","Updated","Oppdatert"],["Состояние неизвестно","State unknown","Ukjent tilstand"],["Подключаюсь к самокату…","Connecting to the scooter…","Kobler til scooteren…"],["Нажмите «Телеметрия», чтобы узнать","Press “Telemetry” to find out","Trykk «Telemetri» for å se"],["Нет связи. Нажмите «Свежие данные»","No connection. Press “Fresh data”","Ingen forbindelse. Trykk «Ferske data»"],["По данным телеметрии","Based on telemetry","Ifølge telemetrien"],["Данные не свежие · нет связи","Stale data · no connection","Utdaterte data · ingen forbindelse"],["Команда отправлена · проверьте статус","Command sent · check the status","Kommando sendt · sjekk status"],["Красный","Red","Rød"],["Фиолет.","Violet","Fiolett"],["Белый","White","Hvit"],["Зелёный","Green","Grønn"],["Циан","Cyan","Cyan"],["Жёлтый","Yellow","Gul"],["Синий","Blue","Blå"],["Постоянно","Steady","Konstant"],["Мигание","Blink","Blink"],["Дыхание","Breathe","Pust"],["Бирюзовый","Teal","Turkis"],["Янтарный","Amber","Rav"],["Коралловый","Coral","Korall"],["Розовый","Pink","Rosa"],["Фиолетовый","Purple","Lilla"],["Меню","Menu","Meny"],["Язык","Language","Språk"],["Список","List","Liste"],["Управлять","Manage","Styr"],["Закрыть","Close","Lukk"],["Моё местоположение","My location","Min posisjon"],["Геолокация недоступна","Location unavailable","Posisjon utilgjengelig"],["Сканировать","Scan","Skann"],["Наведите камеру на QR-код","Point the camera at a QR code","Rett kameraet mot en QR-kode"],["Камера недоступна","Camera unavailable","Kamera utilgjengelig"],["QR-код: ","QR code: ","QR-kode: "],["Определяю местоположение…","Finding your location…","Finner posisjonen din…"]];
 const TR = new Map(DICT.map(([r, e, n]) => [r, { en: e, no: n }]));
 const LANGS = [['ru', 'RU', 'Русский'], ['en', 'EN', 'English'], ['no', 'NO', 'Norsk']];
 let LANG = null, HS = null;
@@ -614,7 +670,7 @@ function useTok(t) {
 function logout(msg) {
   document.cookie = `${CK}=; max-age=0; path=/`;
   try { localStorage.removeItem(CK); } catch (e) {}
-  connId++; connecting = false; navId++; heroKey = null; lastT = null; killMap(); useTok(''); devices = []; cur = null; Object.keys(ST).forEach(k => delete ST[k]);
+  connId++; connecting = false; navId++; heroKey = null; lastT = null; selId = null; fitted = false; closeSheets(); stopScan(); killMap(); useTok(''); devices = []; cur = null; Object.keys(ST).forEach(k => delete ST[k]);
   $('list').innerHTML = ''; $('count').textContent = '';
   ['p0', 'p1', 'p2'].forEach(i => $(i).classList.remove('out-l', 'out-r'));
   ['p1', 'p2'].forEach(i => $(i).classList.add('hide'));
@@ -742,7 +798,7 @@ function nav(a, b, back) {
   setTimeout(() => {
     if (my !== navId) return;
     a.classList.add('hide'); a.classList.remove('out-l', 'out-r');
-    b.classList.remove('hide'); b.appendChild($('logc')); window.scrollTo(0, 0);
+    b.classList.remove('hide'); (b.id === 'p1' ? $('menubody') : b).appendChild($('logc')); window.scrollTo(0, 0); if (b.id === 'p1') setTimeout(renderMap, 30);
     document.documentElement.style.setProperty('--c', 0);
     stagger(b);
   }, 230);
@@ -811,7 +867,7 @@ async function load() {
 function render(anim) {
   const q = $('filter').value.toLowerCase();
   $('list').innerHTML = '';
-  updCount();
+  updCount(); renderMap();
   const shown = devices.filter(d => ((d.name || '') + ' ' + (d.ident || '') + ' ' + d.id + ' ' + ((ST[d.id] && ST[d.id].addr) || '')).toLowerCase().includes(q));
   if (!shown.length) { $('list').innerHTML = '<div class="empty">' + T('Ничего не найдено') + '</div>'; return; }
   shown.forEach((d, i) => {
@@ -820,8 +876,8 @@ function render(anim) {
     el.style.setProperty('--i', Math.min(i, 12));
     el.dataset.id = d.id;
     el.innerHTML = `<span class="av">${ic('scooter')}<i class="bdg"></i></span><span class="tx"><b>${d.name ? esc(d.name) : '&lt;noname&gt;'}</b><small>${esc(idLine(d))}</small><div class="mt"></div><div class="loc"></div></span>${ic('next')}`;
-    el.onclick = () => open(d);
-    el.onkeydown = e => { if (e.key === 'Enter') open(d); };
+    el.onclick = () => pick(d);
+    el.onkeydown = e => { if (e.key === 'Enter') pick(d); };
     $('list').appendChild(el);
     paintRow(d.id);
   });
@@ -853,8 +909,8 @@ function updCount() {
   const n = Object.values(ST).filter(s => s.conn === true).length;
   $('count').textContent = devices.length ? T('Устройств: ') + devices.length + (Object.keys(ST).length ? T(' · на связи: ') + n : '') : '';
 }
-function paintRow(id) {
-  const el = document.querySelector(`.dev[data-id="${id}"]`); if (!el) return;
+function paintRow(id) { document.querySelectorAll(`.dev[data-id="${id}"]`).forEach(el => paintRowEl(el, id)); }
+function paintRowEl(el, id) {
   const mt = el.querySelector('.mt'), loc = el.querySelector('.loc'), bd = el.querySelector('.bdg'), s = ST[id];
   if (!s) { if (!mt.firstChild) mt.innerHTML = '<i class="sk"></i>'; return; }
   if (s.conn === true) bd.dataset.s = 'on'; else if (s.conn === false) bd.dataset.s = 'off'; else bd.removeAttribute('data-s');
@@ -912,7 +968,7 @@ async function pollStatus() {
       }
     });
     updCount();
-    devices.forEach(d => paintRow(d.id));
+    devices.forEach(d => paintRow(d.id)); renderMap();
   } catch (e) { }
   finally { polling = false; }
 }
@@ -1259,6 +1315,127 @@ $('login').onclick = () => {
 };
 $('tok').onkeydown = e => { if (e.key === 'Enter') $('login').click(); };
 $('logout').onclick = () => { if (confirm(T('Выйти и забыть токен?'))) logout(T('Вышел')); };
+/* ───────── Карта самокатов ───────── */
+let gm = null, mkL = null, selId = null, meMk = null, fitted = false;
+const SHEETS = ['sdev', 'slist', 'smenu'];
+function openSheet(id) { SHEETS.forEach(s => $(s).classList.toggle('on', s === id)); $('scrim').classList.toggle('on', id !== 'sdev'); $('p1').classList.toggle('sel', id === 'sdev'); }
+function closeSheets() { SHEETS.forEach(s => $(s).classList.remove('on')); $('scrim').classList.remove('on'); $('p1').classList.remove('sel'); }
+function back2() { if (selId !== null && devices.some(d => d.id === selId)) openSheet('sdev'); else closeSheets(); }
+function deselect() { selId = null; closeSheets(); drawPins(); }
+function initMap() {
+  gm = L.map('gmap', { zoomControl: false, attributionControl: false, zoomSnap: .5 }).setView([60.39, 5.32], 12);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' }).addTo(gm);
+  L.control.attribution({ position: 'bottomright', prefix: false }).addTo(gm);
+  mkL = L.layerGroup().addTo(gm);
+  gm.on('zoomend', drawPins); gm.on('click', () => { if (selId !== null) deselect(); });
+}
+function renderMap() {
+  if ($('p1').classList.contains('hide') || typeof L === 'undefined') return;
+  if (!gm) initMap();
+  gm.invalidateSize();
+  const ll = devices.filter(d => ST[d.id] && ST[d.id].la !== undefined).map(d => [+ST[d.id].la, +ST[d.id].lo]);
+  if (!fitted && ll.length) { fitted = true; gm.fitBounds(L.latLngBounds(ll), { padding: [70, 70], maxZoom: 16, animate: false }); }
+  drawPins(); $('lbn').textContent = devices.length || '';
+}
+function pinIcon(d, sel) {
+  const s = ST[d.id] || {}, low = s.bat !== undefined && +s.bat < 20, w = s.bat === undefined ? 0 : Math.max(0, Math.min(100, +s.bat));
+  return L.divIcon({ className: 'gp', iconSize: [46, 54], iconAnchor: [23, 52],
+    html: `<div class="pin ${s.conn === true ? 'on' : 'off'}${low ? ' low' : ''}${sel ? ' sel' : ''}">${ic('scooter')}<span class="pb"><b style="width:${w}%"></b></span></div>` });
+}
+function drawPins() {
+  if (!gm) return;
+  mkL.clearLayers();
+  const pts = devices.filter(d => ST[d.id] && ST[d.id].la !== undefined).map(d => { const ll = L.latLng(+ST[d.id].la, +ST[d.id].lo); return { d, ll, p: gm.latLngToContainerPoint(ll) }; });
+  const used = new Set();
+  pts.forEach(o => {
+    if (used.has(o)) return;
+    const grp = o.d.id === selId ? [o] : pts.filter(q => !used.has(q) && q.d.id !== selId && q.p.distanceTo(o.p) < 46);
+    grp.forEach(q => used.add(q));
+    if (grp.length > 1) {
+      const c = L.latLngBounds(grp.map(q => q.ll));
+      L.marker(c.getCenter(), { icon: L.divIcon({ className: 'gp', iconSize: [48, 48], iconAnchor: [24, 24], html: `<div class="cl">${grp.length}</div>` }) })
+        .on('click', () => gm.fitBounds(c, { padding: [90, 90], maxZoom: 18 })).addTo(mkL);
+    } else {
+      L.marker(o.ll, { icon: pinIcon(o.d, o.d.id === selId), zIndexOffset: o.d.id === selId ? 1000 : 0 }).on('click', () => selectDev(o.d.id, true)).addTo(mkL);
+    }
+  });
+}
+function selectDev(id, pan, quiet) {
+  const d = devices.find(x => x.id === id); if (!d) return;
+  selId = id;
+  $('sdev').innerHTML = `<div class="dev" data-id="${d.id}"><span class="av">${ic('scooter')}<i class="bdg"></i></span><span class="tx"><b>${d.name ? esc(d.name) : '&lt;noname&gt;'}</b><small>${esc(idLine(d))}</small><div class="mt"></div><div class="loc"></div></span></div><div class="sact"><button class="fb pr" id="manage">${T('Управлять')}</button><button class="ib" id="sclose" aria-label="${T('Закрыть')}">${ic('close')}</button></div>`;
+  $('manage').onclick = () => open(d); $('sclose').onclick = deselect;
+  paintRow(id);
+  if (quiet) return;
+  openSheet('sdev'); drawPins();
+  const s = ST[id];
+  if (pan && gm && s && s.la !== undefined) { const p = gm.latLngToContainerPoint([+s.la, +s.lo]), z = gm.getSize(); gm.panBy([p.x - z.x / 2, p.y - (z.y / 2 - 80)]); }
+}
+function pick(d) { selectDev(d.id, true); }
+$('menub').onclick = () => openSheet('smenu');
+$('listb').onclick = () => openSheet('slist');
+$('scrim').onclick = back2;
+document.querySelectorAll('.sx').forEach(b => b.onclick = back2);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('p1').classList.contains('hide')) back2(); });
+addEventListener('load', renderMap);
+let watchId = null, accC = null;
+$('locb').onclick = () => {
+  if (!gm || !navigator.geolocation) return snack(T('Геолокация недоступна'));
+  if (meMk) return gm.flyTo(meMk.getLatLng(), Math.max(gm.getZoom(), 16));
+  snack(T('Определяю местоположение…')); $('locb').classList.add('seek');
+  let first = true;
+  watchId = navigator.geolocation.watchPosition(p => {
+    const ll = [p.coords.latitude, p.coords.longitude];
+    if (meMk) { meMk.setLatLng(ll); accC.setLatLng(ll).setRadius(p.coords.accuracy); }
+    else {
+      accC = L.circle(ll, { radius: p.coords.accuracy, weight: 1, color: '#2563eb', fillOpacity: .12, interactive: false }).addTo(gm);
+      meMk = L.marker(ll, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'gp', iconSize: [20, 20], html: '<div class="me"></div>' }) }).addTo(gm);
+    }
+    if (first) { first = false; $('locb').classList.remove('seek'); $('locb').classList.add('on'); gm.flyTo(ll, Math.max(gm.getZoom(), 16)); }
+  }, () => {
+    snack(T('Геолокация недоступна')); $('locb').classList.remove('seek');
+    if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
+};
+
+/* ── QR-сканер: BarcodeDetector, а если его нет — jsQR ── */
+let scStream = null, scRun = false, scDet = null;
+// Заготовка под будущую логику: пока ищем самокат по id / IMEI / имени из кода
+function onScan(raw) {
+  const c = String(raw).trim().toLowerCase();
+  const d = devices.find(x => [x.id, x.ident, x.name].some(v => v != null && String(v).toLowerCase() === c) || (x.ident && String(x.ident).length >= 6 && c.includes(String(x.ident).toLowerCase())));
+  log('QR: ' + raw);
+  if (d) selectDev(d.id, true); else snack(T('QR-код: ') + raw);
+}
+async function startScan() {
+  if (scRun) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return snack(T('Камера недоступна'));
+  try { scStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }); }
+  catch (e) { return snack(T('Камера недоступна')); }
+  const v = $('scv'); v.srcObject = scStream; await v.play().catch(() => { });
+  $('scan').classList.add('on'); scRun = true;
+  if ('BarcodeDetector' in window) scDet = new BarcodeDetector({ formats: ['qr_code'] });
+  else if (typeof jsQR === 'undefined') await new Promise(r => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js'; s.onload = s.onerror = r; document.head.appendChild(s); });
+  if (!scDet && typeof jsQR === 'undefined') { stopScan(); return snack(T('Камера недоступна')); }
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+  const loop = async () => {
+    if (!scRun) return;
+    try {
+      if (v.readyState >= 2 && v.videoWidth) {
+        let code = '';
+        if (scDet) { const r = await scDet.detect(v); code = r[0] ? r[0].rawValue : ''; }
+        else { const w = Math.min(640, v.videoWidth), h = Math.round(w * v.videoHeight / v.videoWidth); cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h); const r = jsQR(cx.getImageData(0, 0, w, h).data, w, h); code = r ? r.data : ''; }
+        if (code) { stopScan(); return onScan(code); }
+      }
+    } catch (e) { }
+    setTimeout(loop, 160);
+  };
+  loop();
+}
+function stopScan() { scRun = false; if (scStream) scStream.getTracks().forEach(k => k.stop()); scStream = null; $('scv').srcObject = null; $('scan').classList.remove('on'); }
+$('scanb').onclick = startScan; $('scx').onclick = stopScan;
+addEventListener('keydown', e => { if (e.key === 'Escape' && scRun) stopScan(); });
+
 /* ───────── применение языка ───────── */
 function heroText() {
   if (!HS) return;
@@ -1295,6 +1472,7 @@ function applyLang() {
   updCount(); connUI(); heroText(); moreLabel(); lightLabels();
   if (hlS !== undefined) hl(hlS);
   if (devices.length) { render(); pollStatus(); }
+  if (selId !== null) selectDev(selId, false, true);
   if (lastT) { renderTele(); const p = lastT.t; if (p['position.latitude'] !== undefined) geocode(p['position.latitude'], p['position.longitude']); }
 }
 function setLang(l) { LANG = l; try { localStorage.setItem('segway-lang', l); } catch (e) { } applyLang(); }
