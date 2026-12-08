@@ -1457,9 +1457,18 @@ function onScan(raw) {
   log('QR: ' + raw);
   if (d) focusDev(d.id); else snack(T('Самокат не найден: ') + qrCode(raw));
 }
-function loadJsQR() {
-  if (typeof jsQR !== 'undefined' || loadJsQR.p) return loadJsQR.p;
-  return loadJsQR.p = new Promise(r => { const e = document.createElement('script'); e.src = 'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js'; e.onload = e.onerror = r; document.head.appendChild(e); });
+const JSQR_SRC = ['https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js', 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js', 'https://unpkg.com/jsqr@1.4.0/dist/jsQR.js'];
+function loadJsQR() {   // пробуем несколько CDN по очереди; промис один на всех
+  if (typeof jsQR !== 'undefined') return Promise.resolve(true);
+  if (loadJsQR.p) return loadJsQR.p;
+  return loadJsQR.p = (async () => {
+    for (const src of JSQR_SRC) {
+      const ok = await new Promise(r => { const e = document.createElement('script'); e.src = src; e.onload = () => r(true); e.onerror = () => { e.remove(); r(false); }; document.head.appendChild(e); });
+      if (ok && typeof jsQR !== 'undefined') return true;
+    }
+    loadJsQR.p = null;   // чтобы следующая попытка сканирования загрузила заново
+    return false;
+  })();
 }
 if (!('BarcodeDetector' in window)) loadJsQR();   // грузим заранее (iOS Safari без BarcodeDetector), чтобы старт был мгновенным
 async function startScan() {
@@ -1479,8 +1488,7 @@ async function startScan() {
   if (!scRun) { stopScan(); return; }
   v.srcObject = scStream; await v.play().catch(() => { });
   if ('BarcodeDetector' in window) { try { scDet = scDet || new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { scDet = null; } }
-  if (!scDet) await loadJsQR();
-  if (!scDet && typeof jsQR === 'undefined') { stopScan(); return snack(T('Камера недоступна')); }
+  if (!scDet && !(await loadJsQR())) { stopScan(); return snack('Камера работает, но не загрузился модуль чтения QR (jsQR). Проверьте интернет или отключите блокировщик контента'); }
   const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
   let busy = false;
   const done = code => {
