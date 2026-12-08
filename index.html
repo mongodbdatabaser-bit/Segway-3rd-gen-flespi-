@@ -368,6 +368,8 @@
   .pin .i { width:24px; height:24px; margin-top:-6px; }
   .pin .pb { position:absolute; left:11px; right:11px; bottom:6px; height:4px; border-radius:2px; background:color-mix(in srgb, currentColor 28%, transparent); overflow:hidden; } .pin .pb b { display:block; height:100%; background:currentColor; border-radius:2px; }
   .pin.off { background:var(--s4); color:var(--onv); } .pin.low { background:var(--erc); color:var(--on-erc); }
+  @keyframes selpulse { 0% { box-shadow:0 0 0 0 color-mix(in srgb, var(--p) 55%, transparent), 0 4px 14px rgba(0,0,0,.4); } 100% { box-shadow:0 0 0 22px transparent, 0 4px 14px rgba(0,0,0,.4); } }
+  .pin.sel { animation:selpulse 1.4s ease-out infinite; }
   .pin.sel { transform:scale(1.25); box-shadow:0 0 0 5px color-mix(in srgb, var(--p) 35%, transparent), 0 4px 14px rgba(0,0,0,.4); }
   .cl { width:48px; height:48px; border-radius:50%; display:grid; place-items:center; background:var(--on); color:var(--bg); font-weight:700; font-size:1.125rem; border:3px solid var(--bg); box-shadow:0 3px 10px rgba(0,0,0,.35); font-variant-numeric:tabular-nums; }
   .me { width:20px; height:20px; border-radius:50%; background:#2563eb; border:3px solid #fff; box-shadow:0 0 0 8px rgba(37,99,235,.2), 0 2px 6px rgba(0,0,0,.3); }
@@ -968,7 +970,7 @@ async function pollStatus() {
       }
     });
     updCount();
-    devices.forEach(d => paintRow(d.id)); renderMap();
+    devices.forEach(d => paintRow(d.id)); renderMap(); focusPending();
   } catch (e) { }
   finally { polling = false; }
 }
@@ -1332,7 +1334,7 @@ function initMap() {
 function renderMap() {
   if ($('p1').classList.contains('hide') || typeof L === 'undefined') return;
   if (!gm) initMap();
-  gm.invalidateSize();
+  gm.invalidateSize(); autoLocate();
   const ll = devices.filter(d => ST[d.id] && ST[d.id].la !== undefined).map(d => [+ST[d.id].la, +ST[d.id].lo]);
   if (!fitted && ll.length) { fitted = true; gm.fitBounds(L.latLngBounds(ll), { padding: [70, 70], maxZoom: 16, animate: false }); }
   drawPins(); $('lbn').textContent = devices.length || '';
@@ -1372,6 +1374,22 @@ function selectDev(id, pan, quiet) {
   if (pan && gm && s && s.la !== undefined) { const p = gm.latLngToContainerPoint([+s.la, +s.lo]), z = gm.getSize(); gm.panBy([p.x - z.x / 2, p.y - (z.y / 2 - 80)]); }
 }
 function pick(d) { selectDev(d.id, true); }
+let pendingFocus = null, focusLock = false;
+// выделить самокат на карте: открыть карточку, подсветить пин и приблизить
+function focusDev(id) {
+  focusLock = true;
+  if ($('p1').classList.contains('hide')) return;
+  if (!gm) renderMap();
+  selectDev(id, false);
+  const s = ST[id];
+  if (gm && s && s.la !== undefined) {
+    const z = 18, pt = gm.project([+s.la, +s.lo], z).add([0, 80]);   // сдвиг вверх, чтобы пин не прятался под карточкой
+    gm.flyTo(gm.unproject(pt, z), z, { duration: .8 });
+    pendingFocus = null;
+  } else pendingFocus = id;   // позиция ещё не пришла — приблизим, как только появится
+}
+function focusPending() { if (pendingFocus !== null) focusDev(pendingFocus); }
+
 $('menub').onclick = () => openSheet('smenu');
 $('listb').onclick = () => openSheet('slist');
 $('scrim').onclick = back2;
@@ -1379,10 +1397,11 @@ document.querySelectorAll('.sx').forEach(b => b.onclick = back2);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('p1').classList.contains('hide')) back2(); });
 addEventListener('load', renderMap);
 let watchId = null, accC = null;
-$('locb').onclick = () => {
-  if (!gm || !navigator.geolocation) return snack(T('Геолокация недоступна'));
-  if (meMk) return gm.flyTo(meMk.getLatLng(), Math.max(gm.getZoom(), 16));
-  snack(T('Определяю местоположение…')); $('locb').classList.add('seek');
+function startLocate(auto) {
+  if (!gm || !navigator.geolocation) return auto ? 0 : snack(T('Геолокация недоступна'));
+  if (watchId !== null) return;
+  if (!auto) snack(T('Определяю местоположение…'));
+  $('locb').classList.add('seek');
   let first = true;
   watchId = navigator.geolocation.watchPosition(p => {
     const ll = [p.coords.latitude, p.coords.longitude];
@@ -1391,12 +1410,19 @@ $('locb').onclick = () => {
       accC = L.circle(ll, { radius: p.coords.accuracy, weight: 1, color: '#2563eb', fillOpacity: .12, interactive: false }).addTo(gm);
       meMk = L.marker(ll, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'gp', iconSize: [20, 20], html: '<div class="me"></div>' }) }).addTo(gm);
     }
-    if (first) { first = false; $('locb').classList.remove('seek'); $('locb').classList.add('on'); gm.flyTo(ll, Math.max(gm.getZoom(), 16)); }
+    if (first) { first = false; $('locb').classList.remove('seek'); $('locb').classList.add('on'); if (!auto || (selId === null && !focusLock)) gm.flyTo(ll, Math.max(gm.getZoom(), 16)); }
   }, () => {
-    snack(T('Геолокация недоступна')); $('locb').classList.remove('seek');
+    if (!auto) snack(T('Геолокация недоступна')); $('locb').classList.remove('seek');
     if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
   }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
+}
+$('locb').onclick = () => {
+  if (meMk) return gm.flyTo(meMk.getLatLng(), Math.max(gm.getZoom(), 16));
+  startLocate(false);
 };
+// геолокация стартует сама при заходе — как только готова карта
+let autoLoc = false;
+function autoLocate() { if (autoLoc || !gm) return; autoLoc = true; startLocate(true); }
 
 /* ── QR-сканер: BarcodeDetector, а если его нет — jsQR ── */
 let scStream = null, scRun = false, scDet = null;
@@ -1422,7 +1448,7 @@ function findByQR(raw) {
 function onScan(raw) {
   const d = findByQR(raw);
   log('QR: ' + raw);
-  if (d) open(d); else snack(T('Самокат не найден: ') + qrCode(raw));
+  if (d) focusDev(d.id); else snack(T('Самокат не найден: ') + qrCode(raw));
 }
 async function startScan() {
   if (scRun) return;
