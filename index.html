@@ -1407,7 +1407,10 @@ function qrCode(raw) {
 }
 function metaHas(v, code) {
   if (v == null) return false;
-  if (typeof v === 'object') return Object.values(v).some(x => metaHas(x, code));
+  if (typeof v === 'object') {
+    // код может лежать и в имени свойства (ключе), и в значении
+    return Object.entries(v).some(([k, x]) => metaHas(k, code) || metaHas(x, code));
+  }
   const s = String(v).trim().toUpperCase();
   return s === code || s.endsWith('/' + code);
 }
