@@ -357,10 +357,9 @@
   .fab.ext { flex:1; max-width:260px; display:flex; gap:10px; padding:0 20px; background:var(--p); color:var(--on-p); border-radius:28px; font-weight:700; font-size:1.0625rem; justify-content:center; }
   .fab.ext b { min-width:26px; height:26px; padding:0 8px; border-radius:13px; display:grid; place-items:center; background:var(--on-p); color:var(--p); font-size:.8125rem; } .fab.ext b:empty { display:none; }
   .scrim { position:absolute; inset:0; z-index:7; background:rgba(0,0,0,.4); opacity:0; pointer-events:none; transition:opacity .35s; } .scrim.on { opacity:1; pointer-events:auto; }
-  .sheet { position:absolute; z-index:8; left:0; right:0; bottom:0; margin:0 auto; max-width:640px; background:var(--s1); border-radius:28px 28px 0 0; padding:12px 16px calc(16px + env(safe-area-inset-bottom)); max-height:86svh; display:flex; flex-direction:column; box-shadow:0 -4px 24px rgba(0,0,0,.25); transform:translateY(105%); visibility:hidden; transition:transform .55s var(--spring), visibility 0s .55s; }
+  .sheet { position:absolute; z-index:8; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); margin:0 auto; max-width:640px; background:var(--s1); border-radius:28px; padding:12px 16px 16px; max-height:calc(86svh - 12px - env(safe-area-inset-bottom)); display:flex; flex-direction:column; box-shadow:0 -4px 24px rgba(0,0,0,.25); transform:translateY(calc(100% + 48px + env(safe-area-inset-bottom))); visibility:hidden; transition:transform .55s var(--spring), visibility 0s .55s; }
   .sheet.on { transform:none; visibility:visible; transition:transform .55s var(--spring), visibility 0s; }
   .sheet.tall::before { content:""; width:32px; height:4px; border-radius:2px; background:var(--ol); opacity:.5; margin:0 auto 8px; }
-  #sdev { left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); border-radius:28px; }
   .sh-t { display:flex; align-items:center; gap:12px; padding:0 0 12px; font-weight:700; font-size:1.375rem; line-height:1.2; } .sh-t small { display:block; font-size:.8125rem; font-weight:500; color:var(--onv); margin-top:2px; } .sh-t .ib { margin-left:auto; }
   .sbody { overflow:auto; min-height:0; overscroll-behavior:contain; }
   .sact { display:flex; gap:8px; margin-top:12px; } .sact .fb { flex:1; } .sact .ib { width:56px; height:56px; background:var(--s3); color:var(--on); }
@@ -956,6 +955,54 @@ async function connOf(id) {   // есть ли у самоката активн�
   } catch (e) { return null; }
 }
 
+function applyTele(d, t0, connVal) {
+      const t = t0 || {}, v = k => t[k] ? t[k].value : undefined;
+      let ts = v('timestamp');
+      if (ts === undefined) { const m = Math.max(0, ...Object.values(t).map(x => x.ts || 0)); ts = m || null; }
+      const tv = {}; for (const k in t) tv[k] = t[k].value;
+      const s = ST[d.id] = ST[d.id] || {};
+      s.cap = capOf(tv) || s.cap;
+      s.ts = ts; s.lock = v('lock.status'); s.bat = v('scooter.battery.level'); s.la = v('position.latitude'); s.lo = v('position.longitude');
+      s.conn = connVal !== null ? connVal : (ts ? Date.now() / 1000 - ts < FRESH : null);
+      if (s.la !== undefined) {
+        const key = (+s.la).toFixed(4) + ',' + (+s.lo).toFixed(4) + '|' + LANG;
+        if (s.addrKey !== key) {
+          if (GEO[key]) { s.addr = GEO[key]; s.addrKey = key; }
+          else { s.addr = undefined; geoQueue(d.id, key, s.la, s.lo); }
+        }
+      }
+    }
+
+// принудительное обновление одного самоката: будим (s6 + d0) и дожидаемся свежих данных
+const REF = {};
+async function pollOne(id) {
+  const d = devices.find(x => x.id === id); if (!d) return null;
+  try {
+    const [r, c] = await Promise.all([_fetch(`${API}/${id}/telemetry/all`, { headers: hdr }), connOf(id)]);
+    if (!r.ok) return null;
+    const j = await r.json(), by = (j.result && j.result[0] && j.result[0].telemetry) || {};
+    applyTele(d, by, c);
+    updCount(); paintRow(id); if (gm) drawPins();
+    return ST[id] && ST[id].conn;
+  } catch (e) { return null; }
+}
+function refreshOne(id) {
+  if (REF[id]) return REF[id];
+  const tk = TOKEN;
+  REF[id] = (async () => {
+    try {
+      await pollOne(id);                                   // сразу показать, что есть
+      await Promise.all([put('s6', {}, true, id), put('d0', {}, true, id)]);
+      for (let i = 0; i < 6 && tk === TOKEN; i++) {
+        await sleep(i ? 1500 : 2500);
+        if (await pollOne(id) === true) break;
+      }
+      return !!(ST[id] && ST[id].conn);
+    } finally { delete REF[id]; }
+  })();
+  return REF[id];
+}
+
 let polling = false;
 async function pollStatus() {
   if (polling || !TOKEN || !devices.length) return;
@@ -969,23 +1016,7 @@ async function pollStatus() {
     if (tk !== TOKEN || !r.ok) return;
     const j = await r.json(), by = {};
     (j.result || []).forEach(it => by[it.id] = it.telemetry || {});
-    devices.forEach((d, i) => {
-      const t = by[d.id] || {}, v = k => t[k] ? t[k].value : undefined;
-      let ts = v('timestamp');
-      if (ts === undefined) { const m = Math.max(0, ...Object.values(t).map(x => x.ts || 0)); ts = m || null; }
-      const tv = {}; for (const k in t) tv[k] = t[k].value;
-      const s = ST[d.id] = ST[d.id] || {};
-      s.cap = capOf(tv) || s.cap;
-      s.ts = ts; s.lock = v('lock.status'); s.bat = v('scooter.battery.level'); s.la = v('position.latitude'); s.lo = v('position.longitude');
-      s.conn = cs[i] !== null ? cs[i] : (ts ? Date.now() / 1000 - ts < FRESH : null);
-      if (s.la !== undefined) {
-        const key = (+s.la).toFixed(4) + ',' + (+s.lo).toFixed(4) + '|' + LANG;
-        if (s.addrKey !== key) {
-          if (GEO[key]) { s.addr = GEO[key]; s.addrKey = key; }
-          else { s.addr = undefined; geoQueue(d.id, key, s.la, s.lo); }
-        }
-      }
-    });
+    devices.forEach((d, i) => applyTele(d, by[d.id], cs[i]));
     updCount();
     devices.forEach(d => paintRow(d.id)); renderMap(); focusPending();
   } catch (e) { }
@@ -1100,13 +1131,13 @@ $('advsend').onclick = () => {
   act($('advsend'), () => put(n, props), T('Команда ') + n.toUpperCase() + T(' отправлена'));
 };
 $('refresh').onclick = () => act($('refresh'), refresh, T('Запрос отправлен — жду ответ самоката'));
-async function playSound(v, devId) {
+async function playSound(v, devId, force) {
   v = String(v).trim();
   const asNum = v !== '' && !isNaN(v);
-  let j = await put('v0', { content: asNum ? +v : v }, false, devId);
+  let j = await put('v0', { content: asNum ? +v : v }, !!force, devId);
   const err = j && j.errors && j.errors[0] && j.errors[0].reason || '';
   if (err.includes('invalid type')) {            // тип не подошёл — пробуем другой
-    j = await put('v0', { content: asNum ? v : +v }, false, devId);
+    j = await put('v0', { content: asNum ? v : +v }, !!force, devId);
   }
   return j;
 }
@@ -1350,7 +1381,7 @@ $('login').onclick = () => {
 $('tok').onkeydown = e => { if (e.key === 'Enter') $('login').click(); };
 $('logout').onclick = () => { if (confirm(T('Выйти и забыть токен?'))) logout(T('Вышел')); };
 /* ───────── Карта самокатов ───────── */
-let gm = null, mkL = null, selId = null, meMk = null, fitted = false;
+let gm = null, mkL = null, selId = null, meMk = null, fitted = false, PINLL = {};
 const SHEETS = ['sdev', 'slist', 'smenu'];
 function openSheet(id) { SHEETS.forEach(s => $(s).classList.toggle('on', s === id)); $('scrim').classList.toggle('on', id !== 'sdev'); $('p1').classList.toggle('sel', id === 'sdev'); }
 function closeSheets() { SHEETS.forEach(s => $(s).classList.remove('on')); $('scrim').classList.remove('on'); $('p1').classList.remove('sel'); }
@@ -1378,20 +1409,32 @@ function pinIcon(d, sel) {
 }
 function drawPins() {
   if (!gm) return;
-  mkL.clearLayers();
+  mkL.clearLayers(); PINLL = {};
   const pts = devices.filter(d => ST[d.id] && ST[d.id].la !== undefined).map(d => { const ll = L.latLng(+ST[d.id].la, +ST[d.id].lo); return { d, ll, p: gm.latLngToContainerPoint(ll) }; });
+  const spider = gm.getZoom() >= 18;   // ближе уже не приблизить: самокаты рядом раскладываем веером
   const used = new Set();
+  const single = o => L.marker(o.ll, { icon: pinIcon(o.d, o.d.id === selId), zIndexOffset: o.d.id === selId ? 1000 : 0 }).on('click', () => selectDev(o.d.id, true)).addTo(mkL);
   pts.forEach(o => {
     if (used.has(o)) return;
-    const grp = o.d.id === selId ? [o] : pts.filter(q => !used.has(q) && q.d.id !== selId && q.p.distanceTo(o.p) < 46);
+    const grp = (o.d.id === selId && !spider) ? [o] : pts.filter(q => !used.has(q) && (spider || q.d.id !== selId) && q.p.distanceTo(o.p) < 46);
     grp.forEach(q => used.add(q));
-    if (grp.length > 1) {
+    if (grp.length > 1 && spider) {
+      const c = L.latLngBounds(grp.map(q => q.ll)).getCenter(), cp = gm.latLngToContainerPoint(c), n = grp.length;
+      const R = n === 2 ? 32 : Math.max(46, 56 * n / (2 * Math.PI));
+      grp.sort((a, b) => String(a.d.id).localeCompare(String(b.d.id), undefined, { numeric: true }));
+      L.circleMarker(c, { radius: 4, weight: 2, color: '#fff', fillColor: '#1f2937', fillOpacity: 1, interactive: false }).addTo(mkL);
+      grp.forEach((q, k) => {
+        const a = n === 2 ? (k ? 0 : Math.PI) : -Math.PI / 2 + 2 * Math.PI * k / n;
+        const ll = gm.containerPointToLatLng(cp.add([R * Math.cos(a), R * Math.sin(a) + (n === 2 ? 0 : 0)]));
+        L.polyline([c, ll], { color: '#1f2937', weight: 2, opacity: .6, interactive: false }).addTo(mkL);
+        PINLL[q.d.id] = ll;
+        single({ d: q.d, ll });
+      });
+    } else if (grp.length > 1) {
       const c = L.latLngBounds(grp.map(q => q.ll));
       L.marker(c.getCenter(), { icon: L.divIcon({ className: 'gp', iconSize: [48, 48], iconAnchor: [24, 24], html: `<div class="cl">${grp.length}</div>` }) })
-        .on('click', () => gm.fitBounds(c, { padding: [90, 90], maxZoom: 18 })).addTo(mkL);
-    } else {
-      L.marker(o.ll, { icon: pinIcon(o.d, o.d.id === selId), zIndexOffset: o.d.id === selId ? 1000 : 0 }).on('click', () => selectDev(o.d.id, true)).addTo(mkL);
-    }
+        .on('click', () => gm.fitBounds(c, { padding: [90, 90], maxZoom: 19 })).addTo(mkL);
+    } else single(o);
   });
 }
 function selectDev(id, pan, quiet) {
@@ -1399,12 +1442,17 @@ function selectDev(id, pan, quiet) {
   selId = id;
   $('sdev').innerHTML = `<div class="dev" data-id="${d.id}"><span class="av">${ic('scooter')}<i class="bdg"></i></span><span class="tx"><b>${d.name ? esc(d.name) : '&lt;noname&gt;'}</b><small>${esc(idLine(d))}</small><div class="mt"></div><div class="loc"></div></span></div><div class="sact"><button class="fb pr" id="manage">${T('Управлять')}</button><button class="fb" id="sfind">${ic('bell')}${T('Издать звук')}</button><button class="ib" id="sclose" aria-label="${T('Закрыть')}">${ic('close')}</button></div>`;
   $('manage').onclick = () => open(d);
-  $('sfind').onclick = () => act($('sfind'), () => playSound(2, id), T('Сигнал «Найти» отправлен'), ok => ok && eq(false)); $('sclose').onclick = deselect;
+  $('sfind').onclick = () => act($('sfind'), async () => {
+    if (!(ST[id] && ST[id].conn === true)) await refreshOne(id);   // нет связи — сначала будим и ждём ответ
+    return playSound(2, id, true);
+  }, T('Сигнал «Найти» отправлен'), ok => ok && eq(false));
+  $('sclose').onclick = deselect;
   paintRow(id);
   if (quiet) return;
   openSheet('sdev'); drawPins();
+  refreshOne(id);   // при каждом нажатии принудительно обновляем самокат
   const s = ST[id];
-  if (pan && gm && s && s.la !== undefined) { const p = gm.latLngToContainerPoint([+s.la, +s.lo]), z = gm.getSize(); gm.panBy([p.x - z.x / 2, p.y - (z.y / 2 - 80)]); }
+  if (pan && gm && s && s.la !== undefined) { const p = gm.latLngToContainerPoint(PINLL[id] || [+s.la, +s.lo]), z = gm.getSize(); gm.panBy([p.x - z.x / 2, p.y - (z.y / 2 - 80)]); }
 }
 function pick(d) { selectDev(d.id, true); }
 let pendingFocus = null, focusLock = false;
